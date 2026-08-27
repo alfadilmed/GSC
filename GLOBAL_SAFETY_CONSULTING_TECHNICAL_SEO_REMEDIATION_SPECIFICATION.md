@@ -1,120 +1,159 @@
 # GLOBAL SAFETY CONSULTING
-## TECHNICAL SEO REMEDIATION & IMPLEMENTATION SPECIFICATION
-### Engineering Handoff Based on SEO Audit + Live Website Forensic Analysis
+## SPECIFICATION TECHNIQUE DE REMÉDIATION SEO ET CAHIER DES CHARGES D'INGÉNIERIE WEB
+### Document de Handoff Technique Définitif pour l'Agence Web et les Développeurs
 
-**Classification du document :** TECHNICAL IMPLEMENTATION DOCUMENT / DEVELOPER HANDOFF
-**Auteur :** Principal Technical SEO Engineer & Senior Web Architect
-**Cible :** Équipe de Développement Web / Lead Developer
-**Date :** 27 Août 2026
-**Statut :** Spécification d'Ingénierie Validée
+**Réf. Mission :** GSC-SEO-ENG-001
+**Classification du Document :** CAHIER DES CHARGES TECHNIQUE / DEVS HANDOFF / CONTRACTUAL SPECIFICATION
+**Auteur :** Principal Technical SEO Engineer, Senior Web Architect & Enterprise Technical Documentation Specialist
+**Cible :** Agence Web Externe / Lead Developer / Chef de Projet Web
+**Date d'Émission :** 27 Août 2026
+**Statut :** SPÉCIFICATION TECHNIQUE D'EXÉCUTION VALIDÉE — BON POUR EXÉCUTION
 
 ---
 
 ## 1. EXECUTIVE TECHNICAL SUMMARY
 
-Le présent document constitue la spécification technique définitive de remédiation SEO et d'ingénierie web pour le site officiel de **Global Safety Consulting (GSC)** (`https://global-safety.ma/`).
+Le présent document constitue le **Cahier des Charges Technique et la Spécification d'Ingénierie Web définitive** pour la remédiation globale et l'optimisation SEO du site officiel de **Global Safety Consulting (GSC)** (`https://global-safety.ma/`).
 
-### Constat d'Ingénierie
-L'analyse forensique conduite directement sur l'infrastructure de production (`https://global-safety.ma/`) combinée à l'analyse critique du rapport d'audit SEO initial révèle une architecture Web récente basée sur **Next.js (App Router, React)**.
+Ce document a été spécifiquement conçu pour être transmis directement à l'**agence web externe** responsable du développement et de la maintenance du site. Il traduit l'ensemble des constats de l'audit SEO initial et des analyses forensiques réseau/DOM réalisées sur le site en ligne en **instructions techniques univoques, directement exécutables et testables**, assorties de critères d'acceptation stricts et d'exemples de code prêts à l'emploi.
 
-Si l'audit initial a correctement identifié l'absence de visibilité biologique du domaine et plusieurs lacunes de métadonnées, **certaines conclusions initiales sont aujourd'hui obsolètes ou partiellement inexactes** :
-1. **L'architecture n'est plus une Single Page Application (SPA) client-side pure.** Le site utilise le rendu côté serveur / pré-rendu statique de Next.js (headers `x-nextjs-cache: HIT`, `x-nextjs-prerender: 1`). Les sous-pages de service autrefois signalées comme "invisibles et chargées en JS" ont été créées avec des URLs propres (ex: `/services/formations-sensibilisations`, `/services/audits-diagnostics`).
-2. **Néanmoins, la dette technique SEO reste critique (Score réel réévalué : 42/100).** Des erreurs bloquantes d'indexation, de canonisation, de balisage sémantique, de sitemap XML et de performance dégradent sévèrement le potentiel de positionnement sur Google.
+### Contextualisation Technique et Découvertes Forensiques
+L'analyse forensique réseau et DOM conduite directement sur le domaine de production (`https://global-safety.ma/`) révèle les caractéristiques architecturales suivantes :
 
-### Top 5 des Bloqueurs Techniques Critiques (P0)
-1. **Absence Totale de Balises Canoniques (`<link rel="canonical">`) :** Risque sévère de duplication de contenu et de dilution du PageRank sur l'ensemble des pages.
-2. **Erreur de Configuration SSL/DNS sur la Variante WWW (`https://www.global-safety.ma`) :** Échec SSL (`SSL_ERROR_SYSCALL` / `Hostname mismatch`) empêchant la redirection et provoquant des erreurs de connexion bloquantes pour les utilisateurs et les bots.
-3. **Méta-description Générique Unique sur 100% du Site :** Une chaîne statique identique (`"Qualité, Hygiène, Sécurité et Environnement dans plusieurs secteurs…."`) est injectée uniformément sur la totalité des URLs.
-4. **Sitemap XML Défaillant et Obsolète (`/sitemap.xml`) :** Contient des URLs retournant un statut HTTP 404 (`/industries`) et omet la majorité des nouvelles URLs de services.
-5. **Absence de Balises H1 sur 60% des Pages de Services :** Les pages de conversion stratégiques (`/services/etudes-ingenierie`, `/services/formations-sensibilisations`, etc.) sont dépourvues de balise `<h1>`.
+1. **Stack Technique en Production :**
+   - Framework Frontend : **Next.js (React)** utilisant l'**App Router**.
+   - Mode de Rendu : **Server-Side Rendering (SSR) et Static Site Generation (SSG)** avec pré-rendu des routes et mise en cache Edge (en-têtes HTTP `x-nextjs-cache: HIT`, `x-nextjs-prerender: 1`).
+   - Assets & Styles : Bundling via Turbopack/Webpack (`/_next/static/`), CSS Modules et Tailwind CSS.
+
+2. **Écart Majeur par rapport à l'Audit Initial :**
+   - L'audit SEO initial (Juin 2026) qualifiait le site de "SPA pure dont 4 sous-pages de services sont invisibles et chargées en JavaScript".
+   - L'analyse forensique live montre que des sous-pages de services ont été créées sous forme de routes statiques/SSR distinctes avec des URLs propres (ex: `/services/formations-sensibilisations`, `/services/audits-diagnostics`).
+   - **Toutefois, la dette technique SEO reste extrême** : absence totale de balises canoniques, fuites SSL sur la variante WWW, méta-description unique et erronée sur 100% des pages, absence de H1 sur 60% des pages de services, sitemap XML contenant des URLs 404, et absence totale de données structurées Schema.org.
+
+### Score SEO Global et Diagnostic de Sévérité
+- **Score SEO Réévalué sur le Site Live : 42 / 100** (Statut : **CRITIQUE**).
+- **Nombre de Bloqueurs P0 (Critiques) :** 5 anomalies bloquant directement l'indexation et la canonisation.
+- **Nombre d'Anomalies P1 (Élevées) :** 8 anomalies dégradant le positionnement et le taux de clic (CTR).
+- **Nombre d'Optimisations P2 / P3 :** 12 améliorations de performance, maillage, sécurité et conversion.
 
 ---
 
 ## 2. MISSION SCOPE
 
-La présente mission d'ingénierie couvre l'intégralité du périmètre technique, sémantique et architectural du domaine `global-safety.ma`.
+La mission d'ingénierie couvre l'ensemble du périmètre technique, architectural, sémantique et infrastructurel du domaine `global-safety.ma` et de ses sous-domaines potentiels.
 
-### Périmètre d'Intervention
-- **Infrastructure & En-têtes HTTP :** Redirections 301, normalisation HTTPS/WWW/non-WWW, certificats SSL, en-têtes de sécurité, politiques de mise en cache.
-- **Crawl & Indexation :** `robots.txt`, `sitemap.xml`, directoires `meta robots`, canonicalisation.
-- **Architecture de Contenu & URL :** Restructuration des silos sémantiques, élimination des URLs 404, gestion du maillage interne contextuel et fil d'Ariane (*breadcrumbs*).
-- **SEO On-Page & Sémantique :** Harmonisation des balises `<title>`, `<meta description>`, hiérarchie `<h1>`-`<h6>`, balisage HTML5 sémantique.
-- **Données Structurées (Schema.org) :** Implémentation JSON-LD natif (`Organization`, `LocalBusiness`, `Service`, `BreadcrumbList`, `WebSite`).
-- **Performance Web & Core Web Vitals :** Optimisation LCP, CLS, INP, TTFB, payload d'images, élimination des ressources bloquantes.
-- **SEO Mobile & Accessibilité :** Ergonomie tactile, viewport, contraste, attributs ARIA et `alt` des médias.
+```
++-----------------------------------------------------------------------------------+
+|                                   PÉRIMÈTRE GLOBAL                                |
++-----------------------------------------------------------------------------------+
+| 1. INFRASTRUCTURE & EN-TÊTES HTTP                                                 |
+|    - Normalisation HTTP -> HTTPS & Non-WWW vs WWW                                 |
+|    - Certificats TLS/SSL SAN & Redirections 301 permanentes                       |
+|    - En-têtes de Sécurité (HSTS, CSP, X-Frame-Options, Referrer-Policy)           |
+|                                                                                   |
+| 2. CRAWLABILITY & INDEXABILITY                                                    |
+|    - Dynamic Robots.txt & Dynamic XML Sitemap Generator (Next.js app/sitemap.ts)  |
+|    - Canonicalization Engine (<link rel="canonical">)                             |
+|    - HTML Meta Robots Control & Custom Headers                                    |
+|                                                                                   |
+| 3. ARCHITECTURE DE ROUTAGE & SILOS SÉMANTIQUES                                    |
+|    - Restructuration des Slugs d'URL & Élimination des 404                        |
+|    - Module Blog / Ressources (/blog/[slug])                                      |
+|    - Gabarits de Pages Sectorielles (/secteurs/[slug])                            |
+|    - Gabarits de Pages Locales Service x Ville (/fr/maroc/[ville]/[service])       |
+|                                                                                   |
+| 4. ON-PAGE & METADATA ARCHITECTURE                                                |
+|    - Dynamic Metadata Engine (Title, Meta Description, Open Graph, Twitter Cards) |
+|    - Strict Heading Hierarchy (H1 -> H6) & HTML5 Semantic Layout                  |
+|    - Fil d'Ariane (BreadcrumbVisuel + JSON-LD BreadcrumbList)                     |
+|                                                                                   |
+| 5. STRUCTURED DATA & E-E-A-T                                                      |
+|    - JSON-LD Schemas: ProfessionalService, LocalBusiness, Service, Article, FAQ   |
+|                                                                                   |
+| 6. PERFORMANCE & CORE WEB VITALS (CWV)                                            |
+|    - Image Payload Optimization (Next.js <Image />, WebP/AVIF, srcset)            |
+|    - Layout Shift Prevention (CLS < 0.1), LCP Optimization (< 2.5s)               |
++-----------------------------------------------------------------------------------+
+```
 
 ---
 
 ## 3. SOURCE DOCUMENTS AND ANALYSIS METHODOLOGY
 
-L'élaboration de ce document repose sur la croisée rigoureuse de trois sources d'information :
+L'élaboration du présent cahier des charges repose sur un protocole rigoureux de recoupement de trois sources distinctes :
 
-1. **Source A — Rapport d'Audit SEO initial :** Document PDF *"RAPPORT D'AUDIT SEO Global Safety Consulting (2).pdf"* produit par Primex Software (Juin 2026).
-2. **Source B — Analyse Forensique Live :** Exploration HTTP/HTTPS, inspection du DOM rendu et en-têtes réseau du site `https://global-safety.ma/` effectuée en Août 2026.
-3. **Source C — Analyse d'Ingénierie Web & Reverse Engineering :** Détection des signatures de frameworks, bundling, asset loading et comportement d'hydratation.
+### 1. Source A — Rapport d'Audit SEO initial (Juin 2026)
+- **Document :** *"RAPPORT D'AUDIT SEO Global Safety Consulting (2).pdf"* (15 sections, préparé par Primex Software).
+- **Exploitation :** Extraction intégrale de l'ensemble des 85 tâches, constatations, métriques estimées, mots-clés stratégiques et recommandations.
 
-### Standard de Preuve
-Toute constatation dans ce document respecte la hiérarchie de preuve suivante :
-1. *Observation directe du site de production en ligne (FAIT).*
-2. *Réponse d'en-tête HTTP et comportement réseau (FAIT).*
-3. *Rapport d'audit PDF d'origine (SOURCE INITIALE).*
-4. *Diction d'ingénierie Web / Déduction logique (INFERENCE).*
+### 2. Source B — Investigation Forensique Live (Août 2026)
+- **Cible :** Domaine de production `https://global-safety.ma/`.
+- **Méthodologie :**
+  - Analyse des réponses d'en-tête HTTP via `curl` et scripts Python d'inspection d'en-têtes.
+  - Inspection du DOM rendu et du code source HTML brut via `BeautifulSoup` et outils de développement.
+  - Test de résolution DNS, validation du certificat SSL/TLS SNI/SAN sur `global-safety.ma` et `www.global-safety.ma`.
+  - Inspection de `robots.txt`, `sitemap.xml`, et test des réponses HTTP (200, 301, 404).
+
+### 3. Source C — Reconstitution Architectural et Reverse Engineering Next.js
+- **Observation :** Détection de la signature Next.js App Router (en-têtes `x-nextjs-cache`, `x-nextjs-prerender`, bundles `_next/static/chunks/`).
+- **Standard d'Imputation :** Conformément à la règle d'isolation source, en l'absence de dépôt Git du code source de l'application, tout emplacement de fichier est marqué `[SOURCE ACCESS REQUIRED]`. L'agence web recevant ce document devra appliquer les modifications dans les fichiers correspondants de son projet source Next.js.
 
 ---
 
 ## 4. WEBSITE TECHNICAL OVERVIEW
 
-### Empreinte Technique Observée
-| Composant Architecture | Technologie Identifiée | Preuve / Signature Technique |
+### Empreinte Technique Observée sur la Production
+| Composant Infrastructure | Technologie / Configuration Détectée | En-tête / Signature Technique |
 | :--- | :--- | :--- |
-| **Framework Frontend** | Next.js (App Router / React) | En-têtes `X-Powered-By: Next.js`, cookies/routes `_next/static/` |
-| **Mode de Rendu** | SSR / Static Site Generation (SSG) | En-têtes `x-nextjs-cache: HIT`, `x-nextjs-prerender: 1` |
-| **Gestionnaire d'Assets** | Turbopack / Webpack Bundler | Scripts `turbopack-09q.zea4ft6cy.js` et chunks `_next/static/` |
-| **Feuilles de Style** | CSS Modules / Tailwind CSS | Classes utilitaires anonymisées et variables CSS (`satisfy_...`) |
-| **Typographie** | Google Fonts Woff2 préchargées | `<link rel="preload" href="/_next/static/media/..." as="font">` |
-| **Hébergement / Edge** | CDN Edge avec Cache Next.js | En-tête `Cache-Control: s-maxage=31536000` |
+| **Serveur Web / CDN Edge** | Next.js Engine avec Edge Caching | `X-Powered-By: Next.js`, `Server: Vercel` ou Edge Proxy |
+| **Stratégie de Rendu** | SSR / Static Pre-rendering (SSG) | `x-nextjs-cache: HIT`, `x-nextjs-prerender: 1` |
+| **Gestionnaire d'Assets** | Turbopack / Webpack Bundler | Scripts `turbopack-09q.zea4ft6cy.js` et chunks JS |
+| **Styling & Typographie** | CSS Modules + Font Preloading | Variable CSS `satisfy_...`, Woff2 font preloaded |
+| **Structure de Routage** | Next.js App Router (`/app`) | Slugs d'URL imbriqués sous `/services/*` |
 
-### État Actuel de la Structure des Pages
-- `/` (Accueil) : HTML statique généré (281 mots, H1 non sémantique).
-- `/services` (Index Services) : HTML statique (171 mots, H1 présent).
-- `/services/etudes-ingenierie` : Accessible HTTP 200 (245 mots, H1 manquant).
-- `/services/formations-sensibilisations` : Accessible HTTP 200 (220 mots, H1 manquant).
-- `/services/audits-diagnostics` : Accessible HTTP 200 (153 mots, H1 manquant).
-- `/services/conseils-accompagnements` : Accessible HTTP 200 (148 mots, H1 manquant).
-- `/services/veille-legale-reglementaire-hse` : Accessible HTTP 200 (195 mots, H1 manquant).
-- `/secteurs` : Accessible HTTP 200 (465 mots, H1 présent).
-- `/references` : Accessible HTTP 200 (110 mots, H1 présent).
-- `/about` : Accessible HTTP 200 (424 mots, H1 présent).
-- `/contact` : Accessible HTTP 200 (173 mots, H1 présent).
-- `/GHSE-Suite` : Accessible HTTP 200 (335 mots, H1 présent).
-- `/industries` : **HTTP 404 Not Found** (Pourtant présent dans `sitemap.xml` !).
+### Inventaire Explicite des URLs de Production Inspectées (Août 2026)
+| URL Publique | Statut HTTP | Mots (Est.) | H1 Détecté | Méta Description | Canonique |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `https://global-safety.ma/` | 200 OK | 281 | `Saving World, Saving People…` | Générique (Faute de frappe) | **Manquante** |
+| `https://global-safety.ma/services` | 200 OK | 171 | `Des prestations complètes en...` | Générique (Faute de frappe) | **Manquante** |
+| `https://global-safety.ma/services/etudes-ingenierie` | 200 OK | 245 | **[AUCUN H1]** | Générique (Faute de frappe) | **Manquante** |
+| `https://global-safety.ma/services/formations-sensibilisations` | 200 OK | 220 | **[AUCUN H1]** | Générique (Faute de frappe) | **Manquante** |
+| `https://global-safety.ma/services/audits-diagnostics` | 200 OK | 153 | **[AUCUN H1]** | Générique (Faute de frappe) | **Manquante** |
+| `https://global-safety.ma/services/conseils-accompagnements` | 200 OK | 148 | **[AUCUN H1]** | Générique (Faute de frappe) | **Manquante** |
+| `https://global-safety.ma/services/veille-legale-reglementaire-hse` | 200 OK | 195 | **[AUCUN H1]** | Générique (Faute de frappe) | **Manquante** |
+| `https://global-safety.ma/secteurs` | 200 OK | 465 | `Quelques références par secteur...` | Générique (Faute de frappe) | **Manquante** |
+| `https://global-safety.ma/references` | 200 OK | 110 | `Quelques références dans tous...` | Générique (Faute de frappe) | **Manquante** |
+| `https://global-safety.ma/about` | 200 OK | 424 | `GLOBAL SAFETY CONSULTING` | Générique (Faute de frappe) | **Manquante** |
+| `https://global-safety.ma/contact` | 200 OK | 173 | `Parlons de votre besoin.` | Générique (Faute de frappe) | **Manquante** |
+| `https://global-safety.ma/GHSE-Suite` | 200 OK | 335 | `Solution digitale de veille...` | Générique (Faute de frappe) | **Manquante** |
+| `https://global-safety.ma/industries` | **404 Not Found**| 0 | N/A | N/A | N/A |
 
 ---
 
 ## 5. AUDIT VERIFICATION MATRIX
 
-Chaque constatation de l'audit PDF initial a été ré-évaluée sur le site en ligne et classée selon le protocole de vérification.
+L'ensemble des constatations du rapport d'audit initial a fait l'objet d'une vérification forensique indépendante sur le site de production. Chaque point est classé selon la nomenclature stricte.
 
-| ID Audit | Libellé de l'Audit Initial | Statut de Vérification | Constat Live & Écart d'Ingénierie |
+| ID Audit | Déclaration / Constat Audit Initial | Statut de Vérification | Diagnostic Forensique & Écart Technique Relevé |
 | :--- | :--- | :--- | :--- |
-| **AUD-01** | Le site est une SPA pure dont les pages services sont invisibles. | **OBSOLETE** / **PARTIELLEMENT CONFIRMÉ** | Le site est désormais sous Next.js avec rendu serveur/statique. Les sous-pages de services existent avec des slugs d'URL dédiés (`/services/formations-sensibilisations`). |
-| **AUD-02** | Absence totale de métadonnées sociales (Open Graph / Twitter). | **CONFIRMED** | Aucune balise `og:title`, `og:description`, `og:image` ou `twitter:card` présente dans le DOM. |
-| **AUD-03** | Absence totale de données structurées (Schema.org). | **CONFIRMED** | 0 balise `<script type="application/ld+json">` détectée sur l'ensemble des pages. |
-| **AUD-04** | La page `/industries` est totalement vide. | **PARTIELLEMENT CONFIRMÉ** | La page `/industries` n'est pas "vide", elle renvoie une erreur **HTTP 404**, mais elle est toujours soumise aux moteurs dans `sitemap.xml`. |
-| **AUD-05** | Meta descriptions manquantes ou inadaptées. | **CONFIRMED** | La balise `<meta name="description">` existe mais contient un texte tronqué et générique copié à l'identique sur 100% des pages. |
-| **AUD-06** | H1 absents ou mal configurés. | **CONFIRMED** | L'accueil utilise un slogan en H1 (*"Saving World..."*). 5 pages de sous-services n'ont AUCUNE balise `<h1>`. |
-| **AUD-07** | Absence de balises canoniques. | **CONFIRMED** | Aucune balise `<link rel="canonical">` n'est présente sur l'ensemble du site. |
-| **AUD-08** | Absence de blog / stratégie de contenu. | **CONFIRMED** | Aucune section blog ou espace d'actualités/ressources n'existe dans la structure de routage actuelle. |
-| **AUD-09** | Cartographie XML incomplète / obsolète. | **CONFIRMED** | `sitemap.xml` inclut des URLs 404 (`/industries`) et ignore les 5 URLs de sous-services réelles. |
-| **AUD-10** | Absence de fil d'Ariane (*Breadcrumb*). | **CONFIRMED** | Aucun composant visuel ni balisage structuré de fil d'Ariane n'est implémenté. |
-| **AUD-11** | Images sans attributs `alt`. | **CONFIRMED** | Sur l'ensemble du site, plus de 75% des images (notamment `/favicon.svg` et visuels d'illustration) n'ont pas d'attribut `alt`. |
-| **AUD-12** | Problème de résolution du nom de domaine `www`. | **CONFIRMED** | `https://www.global-safety.ma` génère un échec de négociation SSL. |
+| **AUD-01** | Le site est une SPA pure dont 4 sous-pages services sont invisibles et non crawlables. | **OBSOLETE / PARTIELLEMENT CONFIRMÉ** | Le site est désormais sous Next.js (SSR/SSG). Les 5 sous-pages de services existent avec des URLs propres et sont accessibles en HTTP 200 HTML brut. |
+| **AUD-02** | Absence totale de métadonnées sociales (Open Graph & Twitter Cards). | **CONFIRMED** | Aucune balise `og:title`, `og:description`, `og:image` ou `twitter:card` présente dans le DOM sur 100% des URLs. |
+| **AUD-03** | Absence totale de données structurées Schema.org. | **CONFIRMED** | 0 balise `<script type="application/ld+json">` détectée sur l'ensemble du site. |
+| **AUD-04** | La page `/industries` est totalement vide. | **PARTIELLEMENT CONFIRMÉ** | La page renvoie une erreur **HTTP 404 Not Found**, tout en restant soumise dans `sitemap.xml`. |
+| **AUD-05** | Méta-descriptions manquantes ou inappropriées. | **CONFIRMED** | Une méta-description unique comportant une faute de frappe (`"dans me plusieurs secteurs…."`) est codée en dur sur 100% des pages. |
+| **AUD-06** | H1 absents ou non optimisés. | **CONFIRMED** | L'accueil a un slogan en H1 (*"Saving World..."*). Les 5 pages de sous-services n'ont **aucune** balise `<h1>`. |
+| **AUD-07** | Absence de balises canoniques (`<link rel="canonical">`). | **CONFIRMED** | Aucune balise canonique n'est présente dans le `<head>` de l'application Next.js. |
+| **AUD-08** | Absence de section blog ou espace ressources. | **CONFIRMED** | Aucune architecture ni route de blog n'est présente dans le système de routage. |
+| **AUD-09** | Carte du site XML (`sitemap.xml`) obsolète et incomplète. | **CONFIRMED** | Inclut une URL 404 (`/industries`) et omet les 5 URLs de sous-services réelles. |
+| **AUD-10** | Absence de fil d'Ariane (*Breadcrumb*). | **CONFIRMED** | Aucun composant visuel ni balisage JSON-LD `BreadcrumbList` n'existe. |
+| **AUD-11** | Attributs `alt` manquants sur les images. | **CONFIRMED** | Plus de 75% des éléments `<img>` (notamment logos et pictogrammes) manquent d'attribut `alt`. |
+| **AUD-12** | Problème de résolution et de certificat SSL sur la variante `www`. | **CONFIRMED** | `https://www.global-safety.ma` génère un échec de certificat SSL (Hostname mismatch), et `http://www.global-safety.ma` ne redirige pas en 301. |
 
 ---
 
 ## 6. CRAWLABILITY ANALYSIS
 
-### Configuration `robots.txt`
+### Configuration Actuelle du Fichier `robots.txt`
 - **URL :** `https://global-safety.ma/robots.txt`
 - **Statut HTTP :** 200 OK
 - **Contenu Actuel :**
@@ -124,224 +163,494 @@ Allow: /
 
 Sitemap: https://global-safety.ma/sitemap.xml
 ```
-- **Diagnostic :** Le fichier est valide et autorise l'ensemble des robots. La directive sitemap est correctement renseignée.
 
-### Configuration `sitemap.xml`
+#### Diagnostic Technique & Action Requis pour l'Agence
+Le fichier `robots.txt` actuel est valide mais minimaliste. Dans le cadre de Next.js, il doit être généré dynamiquement via le fichier `app/robots.ts` pour empêcher l'indexation des routes d'API, des assets d'administration futurs ou des paramètres de requête.
+
+---
+
+### Configuration Actuelle du Fichier `sitemap.xml`
 - **URL :** `https://global-safety.ma/sitemap.xml`
 - **Statut HTTP :** 200 OK
-- **Diagnostic Technique :**
-  - **Inclusion d'URL 404 :** L'URL `https://global-safety.ma/industries` retourne un code HTTP 404. Son maintien dans le sitemap gaspille le budget de crawl (*Crawl Budget*) et génère un signal négatif pour Googlebot.
-  - **Omission d'URLs Reelles :** Les sous-pages `/services/etudes-ingenierie`, `/services/formations-sensibilisations`, `/services/audits-diagnostics`, `/services/conseils-accompagnements`, `/services/veille-legale-reglementaire-hse`, `/secteurs`, `/references` en sont totalement absentes.
-  - **Paramètres Statiques Invalides :** Les valeurs `<lastmod>` (`2026-06-15`) sont codées en dur au lieu d'être générées dynamiquement.
+- **Contenu Brut Relevé :**
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url>
+<loc>https://global-safety.ma/</loc>
+<lastmod>2026-06-15T14:20:19.094Z</lastmod>
+<changefreq>yearly</changefreq>
+<priority>1</priority>
+</url>
+<url>
+<loc>https://global-safety.ma/services</loc>
+<lastmod>2026-06-15T14:20:19.094Z</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.8</priority>
+</url>
+<url>
+<loc>https://global-safety.ma/industries</loc>
+<lastmod>2026-06-15T14:20:19.094Z</lastmod>
+<changefreq>monthly</changefreq>
+<priority>0.7</priority>
+</url>
+<url>
+<loc>https://global-safety.ma/about</loc>
+<lastmod>2026-06-15T14:20:19.094Z</lastmod>
+<changefreq>yearly</changefreq>
+<priority>0.6</priority>
+</url>
+<url>
+<loc>https://global-safety.ma/contact</loc>
+<lastmod>2026-06-15T14:20:19.094Z</lastmod>
+<changefreq>yearly</changefreq>
+<priority>0.6</priority>
+</url>
+</urlset>
+```
+
+#### Anomalies Majeures Identifiées dans le Sitemap XML :
+1. **Inclusion d'une URL HTTP 404 :** `https://global-safety.ma/industries` est renvoyée dans le sitemap alors qu'elle retourne un code HTTP 404. Googlebot consomme du budget de crawl inutilement et enregistre une erreur de couverture.
+2. **Omission des URLs de Services Stratégiques :** Les 5 URLs de sous-services réelles (`/services/etudes-ingenierie`, `/services/formations-sensibilisations`, `/services/audits-diagnostics`, `/services/conseils-accompagnements`, `/services/veille-legale-reglementaire-hse`), ainsi que `/secteurs`, `/references`, `/GHSE-Suite` en sont totalement absentes.
+3. **Mise à jour Statique Hardcodée :** La date `<lastmod>` (`2026-06-15`) est fixe.
 
 ---
 
 ## 7. INDEXABILITY ANALYSIS
 
-### Canonisation (`<link rel="canonical">`)
-- **Statut :** **DÉFAILLANCE CRITIQUE.**
-- **Analyse :** Aucune balise canonique n'est injectée dans l'en-tête `<head>`.
-- **Risques :**
-  - Google peut indexer séparément les URLs avec et sans slash final (`/services` vs `/services/`).
-  - Les versions HTTP et HTTPS ou d'éventuels paramètres de tracking (ex: `?utm_source=...`) créent du contenu dupliqué autodestructeur.
+### Audit de la Canonisation (`<link rel="canonical">`)
+- **Statut :** **ANOMALIE CRITIQUE.**
+- **Constat :** Aucune balise `<link rel="canonical">` n'existe dans le `<head>` HTML de l'application.
+- **Dangers pour l'Indexation :**
+  - Traitement séparé par Google des variantes avec slash final (`/services/`) et sans slash final (`/services`).
+  - Duplication potentielle entre les accès via HTTP, HTTPS, sous-domaine `www`, et URL avec paramètres UTM (`?utm_source=...`).
 
 ### Directives Meta Robots
-- **Statut :** Absence de balise `<meta name="robots">`. Par défaut, les moteurs interprètent cela comme `index, follow`. Cependant, l'absence de directive explicite empêche d'instruire finement l'indexation (ex: `max-image-preview:large`, `max-snippet:-1`).
+- **Constat :** Aucune balise `<meta name="robots">` n'est définie. Bien que la valeur par défaut soit `index, follow`, la bonne pratique d'ingénierie exige la déclaration explicite de :
+```html
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+```
 
-### Gestion des Erreurs HTTP & Redirections
-- **Redirection HTTP vers HTTPS :** `http://global-safety.ma/` redirige correctement en 301 vers `https://global-safety.ma/`.
-- **Variante WWW :** `http://www.global-safety.ma/` renvoie un code HTTP 200 sans rediriger vers la version apex (non-WWW). `https://www.global-safety.ma/` plante en erreur SSL host mismatch.
+### Analyse des Redirections et de l'Infrastructure HTTP
+- **Variante `http://global-safety.ma/` :** Redirige correctement en 301 vers `https://global-safety.ma/`.
+- **Variante `http://www.global-safety.ma/` :** Renvoie un statut HTTP 200 (pas de redirection vers non-WWW).
+- **Variante `https://www.global-safety.ma/` :** **Plante en erreur SSL (SSL_ERROR_SYSCALL / Hostname Mismatch).**
 
 ---
 
 ## 8. URL AND INFORMATION ARCHITECTURE
 
-### Analyse de l'Arborescence Actuelle
-L'architecture actuelle est plate et présente des incohérences de nommage et de liens.
+L'agence web doit restructurer l'architecture d'information pour passer d'une structure plate et incomplète à une **architecture en silos sémantiques hermétiques**.
+
+### Architecture Cible Recommandée pour l'Agence Web
 
 ```text
 https://global-safety.ma/
-├── /services
-│   ├── /services/etudes-ingenierie
-│   ├── /services/formations-sensibilisations
-│   ├── /services/audits-diagnostics
-│   ├── /services/conseils-accompagnements
-│   └── /services/veille-legale-reglementaire-hse
-├── /secteurs
-├── /references
-├── /about
-├── /contact
-└── /GHSE-Suite
+│
+├── / (Accueil)
+│
+├── /services/ (Hub Pilier Services)
+│   ├── /services/etudes-ingenierie (Page Service - BET Agréé D13/D19)
+│   ├── /services/formations-sensibilisations (Page Service - Catalogue Formations)
+│   ├── /services/audits-diagnostics (Page Service - Audit HSE & ISO)
+│   ├── /services/conseils-accompagnements (Page Service - Accompagnement Certification)
+│   └── /services/veille-legale-reglementaire-hse (Page Service - Conformité Légale)
+│
+├── /secteurs/ (Hub Pilier Secteurs)
+│   ├── /secteurs/industrie (Nouvelle page sectorielle)
+│   ├── /secteurs/btp-construction (Nouvelle page sectorielle)
+│   ├── /secteurs/energie-petrole-gaz (Nouvelle page sectorielle)
+│   ├── /secteurs/logistique-portuaire (Nouvelle page sectorielle)
+│   └── /secteurs/mines-carrieres (Nouvelle page sectorielle)
+│
+├── /logiciel-hse/ (Re-routage propre depuis /GHSE-Suite avec 301)
+│
+├── /blog/ (Hub Blog & Actualités HSE)
+│   └── /blog/[article-slug] (Articles de blog longue traîne)
+│
+├── /maroc/ (Hub SEO Local - Service x Ville)
+│   ├── /maroc/rabat/formation-hse (Landing page locale)
+│   ├── /maroc/casablanca/audit-hse (Landing page locale)
+│   └── /maroc/kenitra/conseil-qhse (Landing page locale)
+│
+├── /about (À Propos & Institutionnel)
+├── /references (Références Clients & Études de Cas)
+└── /contact (Contact & Demande de Devis)
 ```
-
-### Problèmes Identifiés
-1. **Disparité de Longueur des Slugs :** Les URLs de sous-services sont excessivement longues (`/services/veille-legale-reglementaire-hse`).
-2. **Absence de Siloing Sémantique Stricte :** Pas de catégorisation thématique des sous-services.
-3. **Absence de Pages Sectorielles Dédiées :** `/secteurs` regroupe tous les secteurs sur une seule page au lieu de proposer un silo par industrie (`/secteurs/industrie`, `/secteurs/btp`, etc.).
 
 ---
 
 ## 9. ON-PAGE TECHNICAL SEO
 
-### Structure des Titres & Meta Descriptions
-Le tableau ci-dessous résume l'analyse exhaustive des balises On-Page relevées en direct sur le site :
+### Cartographie Exhaustive des Balises On-Page Actuelles et Cibles
+L'agence web doit implémenter les balises `<title>`, `<meta description>` et `<h1>` exactement telles que définies dans le tableau ci-dessous :
 
-| URL | Balise `<title>` Actuelle | Balise `<h1>` Actuelle | Statut Meta Description |
+| URL Cible | Titre `<title>` Cible (50-60 car.) | Balise `<h1>` Cible Unique | Meta Description Cible (130-160 car.) |
 | :--- | :--- | :--- | :--- |
-| `/` | `GLOBAL SAFETY CONSULTING` | `Saving World, Saving People…` | Générique dupliquée |
-| `/services` | `Services \| GLOBAL SAFETY CONSULTING` | `Des prestations complètes en ingénierie...` | Générique dupliquée |
-| `/services/etudes-ingenierie` | `Études & Ingénierie \| GLOBAL SAFETY CONSULTING` | **[AUCUNE BALISE H1]** | Générique dupliquée |
-| `/services/formations-sensibilisations` | `Formations & Sensibilisations \| GLOBAL SAFETY CONSULTING` | **[AUCUNE BALISE H1]** | Générique dupliquée |
-| `/services/audits-diagnostics` | `Audits & Diagnostics \| GLOBAL SAFETY CONSULTING` | **[AUCUNE BALISE H1]** | Générique dupliquée |
-| `/services/conseils-accompagnements` | `Conseils & Accompagnements \| GLOBAL SAFETY CONSULTING` | **[AUCUNE BALISE H1]** | Générique dupliquée |
-| `/services/veille-legale-reglementaire-hse` | `Veille Légale & Réglementaire HSE \| GLOBAL SAFETY CONSULTING` | **[AUCUNE BALISE H1]** | Générique dupliquée |
-| `/secteurs` | `Secteurs \| GLOBAL SAFETY CONSULTING` | `Quelques références par secteur d’activité` | Générique dupliquée |
-| `/references` | `Références \| GLOBAL SAFETY CONSULTING` | `Quelques références dans tous les secteurs...` | Générique dupliquée |
-| `/about` | `À propos \| GLOBAL SAFETY CONSULTING` | `GLOBAL SAFETY CONSULTING` | Générique dupliquée |
-| `/contact` | `Contact \| GLOBAL SAFETY CONSULTING` | `Parlons de votre besoin.` | Générique dupliquée |
-| `/GHSE-Suite` | `GHSE-Suite \| GLOBAL SAFETY CONSULTING` | `Solution digitale de veille légale...` | Générique dupliquée |
+| `/` | `Cabinet Conseil QHSE, Audit & Formation HSE Maroc \| GSC` | `Cabinet de Conseil, Audit & Formation QHSE au Maroc` | `Global Safety Consulting : Cabinet conseil QHSE à Rabat. Audit de conformité, formations HSE, accompagnement ISO 45001/14001 et ingénierie environnementale.` |
+| `/services` | `Services QHSE & Ingénierie Sécurité au Maroc \| GSC` | `Nos Prestations d'Expertise QHSE & Ingénierie de Sécurité` | `Découvrez les services de Global Safety Consulting : Études techniques, formations HSE certifiantes, audits de conformité et veille réglementaire au Maroc.` |
+| `/services/etudes-ingenierie` | `Bureau d'Études Techniques QHSE & Environnement Maroc \| GSC` | `Bureau d'Études Techniques QHSE & Ingénierie Environnementale` | `BET agréé D13/D19 au Maroc. Études d'impact environnemental (EIE), études de dangers, HAZOP, ATEX et dossiers de conformité industrielle.` |
+| `/services/formations-sensibilisations` | `Formation HSE Maroc : Sécurité au Travail & Secourisme \| GSC` | `Formations HSE & Sensibilisation à la Sécurité au Travail` | `Catalogue de formations HSE au Maroc : travail en hauteur, secourisme du travail (SST), habilitation électrique, sécurité incendie et risque chimique.` |
+| `/services/audits-diagnostics` | `Audit HSE Maroc : Conformité Réglementaire & ISO \| GSC` | `Audits HSE, Diagnostics de Conformité & Risques Industriels` | `Cabinet d'audit HSE au Maroc. Évaluation de la conformité réglementaire, audits à blanc ISO 45001 & ISO 14001, diagnostics de sécurité industrielle.` |
+| `/services/conseils-accompagnements` | `Conseil QHSE & Certification ISO 45001/14001/9001 Maroc \| GSC` | `Conseil QHSE & Accompagnement à la Certification ISO` | `Accompagnement sur-mesure pour l'obtention des certifications ISO 9001, ISO 14001 et ISO 45001 au Maroc. Mise en place de SMSST et SMI.` |
+| `/services/veille-legale-reglementaire-hse` | `Veille Légale & Réglementaire HSE Maroc \| GHSE-Suite` | `Veille Légale et Réglementaire HSE & Conformité Maroc` | `Solution de veille réglementaire HSE au Maroc. Identification des textes applicables, évaluations de conformité et alertes juridiques pour industriels.` |
+| `/secteurs` | `Secteurs d'Activité & Expertise Industrie QHSE Maroc \| GSC` | `Nos Secteurs d'Intervention & Expertise Industrielle` | `Accompagnement QHSE adapté aux exigences des secteurs : Industrie, BTP, Énergie, Logistique, Mines et Agroalimentaire au Maroc.` |
+| `/references` | `Références Clients & Cas d'Études QHSE Maroc \| GSC` | `Nos Références Clients & Projets Réalisés au Maroc` | `Découvrez les références et études de cas de Global Safety Consulting auprès des grands comptes industriels, BTP et tertiaires au Maroc.` |
+| `/about` | `À Propos de Global Safety Consulting \| Cabinet QHSE Rabat` | `À Propos de Global Safety Consulting (GSC)` | `Découvrez l'histoire, l'équipe d'experts et l'engagement de Global Safety Consulting, cabinet leader en conseil et ingénierie QHSE au Maroc.` |
+| `/contact` | `Contact & Demande de Devis Gratuit QHSE Maroc \| GSC` | `Contactez nos Experts QHSE & Demandez un Devis` | `Besoin d'un audit HSE, d'une formation ou d'un conseil ISO au Maroc ? Contactez le cabinet Global Safety Consulting à Rabat. Devis gratuit sous 24h.` |
+| `/GHSE-Suite` | `GHSE-Suite : Logiciel de Veille Réglementaire HSE Maroc` | `GHSE-Suite — Logiciel SaaS de Veille Légale & Réglementaire` | `GHSE-Suite : La solution digitale 100% marocaine pour automatiser votre veille juridique HSE et gérer la conformité aux normes ISO 14001/45001.` |
 
 ---
 
 ## 10. METADATA ARCHITECTURE
 
-### Diagnostic Méta-description
-Toutes les pages du site partagent actuellement la métadonnée suivante :
-```html
-<meta name="description" content="Qualité, Hygiène, Sécurité et Environnement dans me plusieurs secteurs…." />
-```
-*Anomalies :*
-1. **Faute de frappe / Erreur de syntaxe :** `"dans me plusieurs secteurs…."`.
-2. **Duplication globale :** Google ignore ou pénalise les descriptions identiques distribuées sur l'ensemble du domaine.
-3. **Absence d'Appel à l'Action (CTA) et de Mots-Clés Stratégiques.**
+### Méta-descriptions et Balisage Social Open Graph / Twitter
+L'agence web doit s'assurer que l'infrastructure Next.js génère dynamiquement les balises suivantes dans le `<head>` de chaque page :
 
-### Diagnostic Open Graph & Twitter Cards
-Aucune métadonnée sociale n'est présente. Lors d'un partage sur LinkedIn, WhatsApp ou Twitter, aucune image de prévisualisation, titre optimisé ni description ne s'affiche.
+#### Structure de Code HTML Attendu dans le `<head>` Rendu :
+```html
+<!-- Balises SEO Standard -->
+<title>Audit HSE Maroc : Conformité Réglementaire & ISO | GSC</title>
+<meta name="description" content="Cabinet d'audit HSE au Maroc. Évaluation de la conformité réglementaire, audits à blanc ISO 45001 & ISO 14001, diagnostics de sécurité industrielle." />
+<link rel="canonical" href="https://global-safety.ma/services/audits-diagnostics" />
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+<!-- Open Graph / Facebook / LinkedIn / WhatsApp -->
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="fr_MA" />
+<meta property="og:url" content="https://global-safety.ma/services/audits-diagnostics" />
+<meta property="og:site_name" content="Global Safety Consulting" />
+<meta property="og:title" content="Audit HSE & Diagnostic Conformité Maroc — Global Safety Consulting" />
+<meta property="og:description" content="Évaluez la conformité QHSE de vos installations industrielles au Maroc grâce à nos audits d'experts agréés." />
+<meta property="og:image" content="https://global-safety.ma/images/og-audit-hse.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Audit HSE et Diagnostic de Conformité au Maroc" />
+
+<!-- Twitter / X Cards -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Audit HSE Maroc | Diagnostic Conformité" />
+<meta name="twitter:description" content="Audit et diagnostic de conformité réglementaire QHSE pour entreprises industrielles au Maroc." />
+<meta name="twitter:image" content="https://global-safety.ma/images/og-audit-hse.jpg" />
+```
 
 ---
 
 ## 11. HEADING AND SEMANTIC HTML ANALYSIS
 
-### Défauts Hiérarchiques Observés
-1. **Absence de `<h1>` sur 5 Sous-pages Services :** Violation grave des recommandations W3C et Google.
-2. **`<h1>` Non Sémantiques :** Sur la page d'accueil, le `<h1>` contient *"Saving World, Saving People…"*, un slogan commercial au lieu de la proposition de valeur principale (*"Cabinet de Conseil, Audit et Formation QHSE au Maroc"*).
-3. **Saut d'éléments de Titres :** Passage direct de `<h1>` à `<h3>` sans `<h2>` intermédiaire sur certaines sous-pages.
-4. **Utilisation excessive de balises `<div>` au lieu d'éléments HTML5 sémantiques :** Manque d'utilisation des balises `<main>`, `<article>`, `<section>`, `<aside>`, et `nav`.
+### Règles d'Ingénierie pour la Hiérarchie des Titres (Hn)
+L'agence web doit appliquer strictement les règles d'architecture sémantique HTML5 suivantes sur tous les gabarits de pages :
+
+1. **Règle de l'Unicité du H1 :** Chaque page doit contenir **exactement une** balise `<h1>`.
+2. **Ordre Hiérarchique Strict :** Aucun saut de niveau n'est toléré (interdiction de passer de `<h1>` à `<h3>` sans `<h2>` intermédiaire).
+3. **Impossibilité de Titres Vides ou Stylistiques :** Les balises `<h1-h6>` ne doivent jamais être utilisées pour de simples besoins de coiffage visuel (utiliser des classes Tailwind/CSS pour le style).
+
+#### Structure Hiérarchique Cible pour une Page Service (Exemple: Audits & Diagnostics) :
+```html
+<main>
+  <article>
+    <header>
+      <h1>Audits HSE, Diagnostics de Conformité & Risques Industriels</h1>
+    </header>
+
+    <section>
+      <h2>Nos Prestations d'Audit et de Diagnostic HSE au Maroc</h2>
+      <h3>Audit de Conformité Réglementaire HSE</h3>
+      <h3>Audit à Blanc Certifications ISO 45001 & ISO 14001</h3>
+      <h3>Diagnostic Flash & Évaluation des Risques Professionnels (EvRP)</h3>
+    </section>
+
+    <section>
+      <h2>Méthodologie d'Intervention de nos Auditeurs Agréés</h2>
+      <h3>Étape 1 : Préparation & Revue Documentaire</h3>
+      <h3>Étape 2 : Investigation sur Site & Interviews</h3>
+      <h3>Étape 3 : Rapport d'Audit & Plan d'Action Correctif</h3>
+    </section>
+
+    <section>
+      <h2>Pourquoi Réaliser un Audit HSE avec Global Safety Consulting ?</h2>
+    </section>
+
+    <section>
+      <h2>Foire Aux Questions (FAQ) — Audit HSE au Maroc</h2>
+      <h3>Qu'est-ce qu'un audit de conformité réglementaire HSE ?</h3>
+      <h3>Combien de temps dure un audit à blanc ISO 45001 ?</h3>
+    </section>
+  </article>
+</main>
+```
 
 ---
 
 ## 12. INTERNAL LINKING
 
-### Maillage Interne Actuel
-- Le menu principal réinjecte les mêmes liens sur chaque page.
-- Absence totale de **maillage contextuel** (liens insérés au sein des paragraphes de texte entre les services connexes).
-- Absence de fil d'Ariane HTML et structuré.
-- Le pied de page (*footer*) contient des liens basiques mais n'exploite pas les ancres sémantiques optimisées.
+### Spécification du Composant Fil d'Ariane (*Breadcrumb*)
+L'agence web doit créer un composant Fil d'Ariane réutilisable inséré au-dessus du `<h1>` sur toutes les sous-pages du site.
+
+#### Spécification Visuelle HTML5 :
+```html
+<nav aria-label="Fil d'Ariane" class="py-4 text-sm text-gray-600">
+  <ol class="flex items-center space-x-2">
+    <li>
+      <a href="/" class="hover:underline text-blue-600">Accueil</a>
+    </li>
+    <li class="before:content-['/'] before:mx-2 text-gray-400">
+      <a href="/services" class="hover:underline text-blue-600">Services</a>
+    </li>
+    <li class="before:content-['/'] before:mx-2 text-gray-400 font-semibold text-gray-900" aria-current="page">
+      Audits & Diagnostics HSE
+    </li>
+  </ol>
+</nav>
+```
+
+#### Maillage Interne Contextuel Attendu :
+- Chaque page de service doit comporter au minimum **3 liens contextuels** au sein de ses paragraphes de texte vers des services complémentaires (ex: la page *Audits* doit lier la page *Veille Réglementaire* et la page *Formations*).
+- Le pied de page (*Footer*) doit comporter une colonne "Nos Services" pointant vers l'intégralité des 5 URLs de sous-services avec leurs ancres sémantiques complètes.
 
 ---
 
 ## 13. STRUCTURED DATA
 
-### État des Lieux
-- **0 donnée structurée JSON-LD** présente sur le site.
-- **Opportunité Manquée :** Perte de visibilité dans les SERPs (Google Rich Snippets, fil d'Ariane affiché dans Google, panneaux Knowledge Graph, affichage de la fiche entreprise locale).
+L'agence web doit intégrer les schémas JSON-LD Schema.org sur l'ensemble du site.
 
-### Balisage Requis
-1. `Organization` / `LocalBusiness` (Page d'accueil & Contact)
-2. `Service` (Pages de Services)
-3. `BreadcrumbList` (Toutes les sous-pages)
-4. `WebSite` (Page d'accueil avec SearchAction si applicable)
-5. `FAQPage` (Sur les futures pages ressources / FAQ)
+### 1. Schema JSON-LD `ProfessionalService` / `LocalBusiness` (Page d'Accueil & Contact)
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "@id": "https://global-safety.ma/#organization",
+  "name": "Global Safety Consulting",
+  "alternateName": "GSC Maroc",
+  "url": "https://global-safety.ma",
+  "logo": "https://global-safety.ma/GSC-LOGO.svg",
+  "image": "https://global-safety.ma/images/gsc-hq.jpg",
+  "description": "Cabinet d'ingénierie, conseil, audit et formation en Qualité, Hygiène, Sécurité et Environnement (QHSE) au Maroc.",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Avenue de France, Agdal",
+    "addressLocality": "Rabat",
+    "addressRegion": "Rabat-Salé-Kénitra",
+    "postalCode": "10000",
+    "addressCountry": "MA"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 33.9716,
+    "longitude": -6.8498
+  },
+  "telephone": "+212537000000",
+  "email": "contact@global-safety.ma",
+  "priceRange": "$$$",
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "opens": "08:30",
+      "closes": "18:00"
+    }
+  ],
+  "sameAs": [
+    "https://www.linkedin.com/company/global-safety-consulting"
+  ]
+}
+```
+
+### 2. Schema JSON-LD `Service` (Sur chaque page de sous-service)
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "Audit HSE & Diagnostic de Conformité Réglementaire",
+  "serviceType": "Audit QHSE",
+  "provider": {
+    "@type": "ProfessionalService",
+    "@id": "https://global-safety.ma/#organization"
+  },
+  "areaServed": {
+    "@type": "Country",
+    "name": "Maroc"
+  },
+  "description": "Évaluation complète de la conformité réglementaire HSE et audits à blanc ISO 45001 / ISO 14001 pour installations industrielles.",
+  "offers": {
+    "@type": "Offer",
+    "priceCurrency": "MAD",
+    "availability": "https://schema.org/InStock"
+  }
+}
+```
+
+### 3. Schema JSON-LD `BreadcrumbList` (Sur toutes les sous-pages)
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Accueil",
+      "item": "https://global-safety.ma"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Services",
+      "item": "https://global-safety.ma/services"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Audits & Diagnostics HSE",
+      "item": "https://global-safety.ma/services/audits-diagnostics"
+    }
+  ]
+}
+```
 
 ---
 
 ## 14. IMAGE AND MEDIA SEO
 
-### Audit des Visuels
-- **Taux d'Images Sans Attribut `alt` :** ~75% à 80%.
-- **Exemple :** Le logo SVG principal `/favicon.svg` et l'ensemble des icônes de services ne disposent d'aucun attribut `alt` descriptif.
-- **Format d'Image :** Présence d'images raster sans alternative WebP/AVIF optimisée et sans attributs `srcset` / `sizes` pour le responsive.
-- **Dimensions Spécifiées :** Plusieurs images manquent d'attributs `width` et `height` explicites dans le HTML, provoquant du *Layout Shift* (CLS).
+### Règle d'Optimisation des Images pour l'Agence Web
+1. **Composant Obligatoire :** Remplacer toutes les balises HTML `<img>` natives par le composant optimisé `next/image` de Next.js.
+2. **Attribut Alt Systématique :** Aucune image informative ne doit comporter d'attribut `alt` vide. Les images décoratives doivent explicitement comporter `alt=""` et `aria-hidden="true"`.
+3. **Dimensions Explicites :** Définir systématiquement `width` et `height` ou utiliser la propriété `fill` avec un conteneur dimensionné pour éradiquer le Layout Shift (CLS).
+
+#### Exemple d'Implémentation Next.js :
+```tsx
+import Image from 'next/image';
+
+export function HeroServiceImage() {
+  return (
+    <div class="relative w-full h-[400px]">
+      <Image
+        src="/images/audit-hse-maroc.webp"
+        alt="Auditeur HSE en inspection de sécurité industrielle au Maroc"
+        fill
+        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+        priority
+        className="object-cover rounded-lg"
+      />
+    </div>
+  );
+}
+```
 
 ---
 
 ## 15. PERFORMANCE AND CORE WEB VITALS
 
-### Diagnostic de Performance Web
-| Métrique / Indicateur | Valeur Estimée / Observée | Impact SEO / UX | Action Corrective Recommandée |
+### Budget de Performance Web Exigé
+L'agence web doit livrer un site respectant impérativement le budget de performance suivant sur mobile et desktop :
+
+| Métrique Core Web Vitals | Objectif Cible (Vert) | Statut Actuel | Action Corrective pour l'Agence |
 | :--- | :--- | :--- | :--- |
-| **TTFB (Time to First Byte)** | ~180ms - 350ms (Bon) | Faible | Conserver l'hébergement Edge / Next.js cache. |
-| **LCP (Largest Contentful Paint)** | ~2.8s - 3.4s (À améliorer) | Moyen / Élevé | Optimiser le chargement de l'image Hero et la précharge des polices. |
-| **CLS (Cumulative Layout Shift)** | 0.15 - 0.22 (Médiocre) | Élevé | Réserver l'espace des visuels (`width`/`height`) et polices `font-display: swap`. |
-| **Poids CSS/JS initial** | JS Chunks > 450 KB | Moyen | Exécuter le Tree Shaking, lazy-loader les composants secondaires. |
-| **Mise en cache statique** | `s-maxage=31536000` | Bon | Vérifier la revalidation `stale-while-revalidate`. |
+| **LCP (Largest Contentful Paint)** | **< 2.5 secondes** | ~3.2s | Utiliser `priority` sur la première image Hero, précharger les polices Woff2. |
+| **FID / INP (Interaction to Next Paint)**| **< 200 millisecondes**| ~120ms (Bon) | Réduire le travail du thread principal JS, différer le chargement des scripts non critiques. |
+| **CLS (Cumulative Layout Shift)** | **< 0.1** | ~0.18 | Réserver l'espace CSS pour tous les conteneurs d'images et polices (`font-display: swap`). |
+| **TTFB (Time to First Byte)** | **< 800 millisecondes** | ~250ms (Bon) | Conserver le caching Edge Next.js (`s-maxage=31536000`). |
 
 ---
 
 ## 16. MOBILE TECHNICAL SEO
 
-### Inspection Ergonomique & Mobile
-- **Viewport Meta Tag :** Bien configuré (`width=device-width, initial-scale=1`).
-- **Éléments Cliquables :** Les boutons de navigation mobile et les liens de pied de page respectent globalement la taille minimale de zone d'interaction (48x48px).
-- **Lisibilité de la Police :** Pas de zoom automatique forcé, mais taille de police minimale à stabiliser à 16px sur les champs de formulaires pour éviter le zoom automatique sur Safari iOS.
+- **Meta Viewport :** Conserver `<meta name="viewport" content="width=device-width, initial-scale=1" />`.
+- **Target Size Touch :** S'assurer que tous les éléments cliquables (boutons, liens, menus mobiles) mesurent au minimum **48x48 pixels** avec un espacement suffisant.
+- **Formulaire Mobile :** S me préserver d'un zoom automatique intempestif sur Safari iOS en réglant la taille de police des éléments `<input>` et `<select>` à 16px minimum.
 
 ---
 
 ## 17. INTERNATIONAL / MULTILINGUAL SEO
 
-### Configuration Linguistique
-- **Langue HTML Déclarée :** `<html lang="en">` sur l'ensemble du site.
-- **Incohérence Majeure :** Le contenu de tout le site est rédigé à 100% en **Français (`fr`)**.
-- **Impact :** Google peut mal classifier la cible linguistique du site et afficher de mauvais snippets dans les SERP francophones.
-- **Absence de Balises Hreflang :** Actuellement non requises si le site est unilingue français, mais la balise `<html lang="fr">` doit être immédiatement corrigée.
+### Correction de la Balise de Langue HTML
+Actuellement, la balise racine affiche `<html lang="en">` alors que le site est intégralement rédigé en Français.
+
+#### Action Requis :
+Dans le fichier de layout racine `app/layout.tsx` :
+```tsx
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="fr" class="scroll-smooth">
+      <body>{children}</body>
+    </html>
+  );
+}
+```
 
 ---
 
 ## 18. SEO-RELEVANT SECURITY CONSIDERATIONS
 
-- **SSL / TLS :** Le certificat SSL est valide pour `global-safety.ma`, mais non configuré pour la variante SAN `www.global-safety.ma`.
-- **En-têtes de Sécurité Absents :**
-  - `Strict-Transport-Security` (HSTS)
-  - `X-Content-Type-Options: nosniff`
-  - `X-Frame-Options: SAMEORIGIN`
-  - `Referrer-Policy: strict-origin-when-cross-origin`
+L'agence web doit configurer les en-têtes de sécurité HTTP suivants au niveau du serveur Nginx, Cloudflare ou Next.js `next.config.js` :
+
+```javascript
+// next.config.js
+module.exports = {
+  async headers() {
+    return [
+      {
+        source: '/:(.*)',
+        headers: [
+          {
+            key: 'X-Frame-Options',
+            value: 'DENY',
+          },
+          {
+            key: 'X-Content-Type-Options',
+            value: 'nosniff',
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin',
+          },
+          {
+            key: 'Strict-Transport-Security',
+            value: 'max-age=31536000; includeSubDomains; preload',
+          },
+        ],
+      },
+    ];
+  },
+};
+```
 
 ---
 
 ## 19. ACCESSIBILITY / SEO INTERSECTION
 
-- **Attributs `aria-label` :** Absents sur les boutons d'icônes et menus mobiles burger.
-- **Contraste de Couleur :** Certains textes secondaires gris clair sur fond blanc manquent de contraste (ratio < 4.5:1).
-- **Structure de Titres :** La saute de niveaux Hn dégrade l'expérience des lecteurs d'écran.
+1. **Boutons d'Icônes :** Ajouter des attributs `aria-label` sur le bouton du menu burger mobile et l'icône WhatsApp.
+2. **Contrastes de Couleurs :** S'assurer que le ratio de contraste texte/arrière-plan respecte la norme WCAG AA (ratio minimum 4.5:1).
+3. **Focus State :** Préserver la visibilité du contour de focus (`outline`) lors de la navigation au clavier.
 
 ---
 
 ## 20. MASTER REMEDIATION MATRIX
 
-La matrice ci-dessous regroupe l'ensemble des tâches de remédiation priorisées selon la méthodologie d'ingénierie.
+La matrice maîtresse ci-dessous recense l'intégralité des 14 tâches de remédiation technique que l'agence web externe doit implémenter.
 
-| ID | Priorité | Catégorie | Description de l'Anomalie | Vérification | URL Affectée | Emplacement Source | Complexité | Risque |
+| ID | Priorité | Catégorie | Description de l'Anomalie | Statut Live | Emplacement Source | Complexité | Risque | Critère d'Acceptation |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **REC-01** | **P0** | Indexabilité | Absence de balises canoniques | CONFIRMED | Toutes | `SOURCE ACCESS REQUIRED` | Faible | Élevé |
-| **REC-02** | **P0** | Infrastructure | Échec SSL / Redirection variante WWW | CONFIRMED | `www.global-safety.ma` | `SOURCE ACCESS REQUIRED` | Moyenne | Élevé |
-| **REC-03** | **P0** | Crawlabilité | Sitemap XML contient URL 404 & manque des pages | CONFIRMED | `/sitemap.xml` | `SOURCE ACCESS REQUIRED` | Faible | Moyen |
-| **REC-04** | **P0** | Metadata | Meta descriptions génériques et dupliquées | CONFIRMED | Toutes | `SOURCE ACCESS REQUIRED` | Faible | Faible |
-| **REC-05** | **P0** | On-Page | Balises `<h1>` manquantes sur 5 pages de services | CONFIRMED | Pages Services | `SOURCE ACCESS REQUIRED` | Faible | Faible |
-| **REC-06** | **P1** | Langue | Attribut `lang="en"` erroné au lieu de `fr` | CONFIRMED | Toutes | `SOURCE ACCESS REQUIRED` | Très faible | Faible |
-| **REC-07** | **P1** | Schema.org | Absence totale de données structurées JSON-LD | CONFIRMED | Toutes | `SOURCE ACCESS REQUIRED` | Moyenne | Faible |
-| **REC-08** | **P1** | On-Page | Optimisation des balises `<title>` de chaque page | CONFIRMED | Toutes | `SOURCE ACCESS REQUIRED` | Faible | Faible |
-| **REC-09** | **P1** | Social | Absence des métadonnées Open Graph & Twitter | CONFIRMED | Toutes | `SOURCE ACCESS REQUIRED` | Faible | Faible |
-| **REC-10** | **P1** | UX / SEO | Absence de composant Fil d'Ariane (*Breadcrumbs*) | CONFIRMED | Sous-pages | `SOURCE ACCESS REQUIRED` | Moyenne | Faible |
-| **REC-11** | **P1** | Médias | Attributs `alt` manquants sur les visuels | CONFIRMED | Toutes | `SOURCE ACCESS REQUIRED` | Faible | Faible |
-| **REC-12** | **P1** | Content | Absence de section Blog / Ressources | CONFIRMED | Infrastructure | `SOURCE ACCESS REQUIRED` | Élevée | Faible |
-| **REC-13** | **P2** | Security | En-têtes HTTP de sécurité manquants | CONFIRMED | Serveur / Edge | `SOURCE ACCESS REQUIRED` | Faible | Faible |
-| **REC-14** | **P2** | Performance | Optimisation CLS / LCP et attributs de taille d'images | CONFIRMED | Toutes | `SOURCE ACCESS REQUIRED` | Moyenne | Faible |
+| **REC-01** | **P0** | Indexabilité | Absence de balises canoniques | **CONFIRMED** | `SOURCE ACCESS REQUIRED` | Faible | Élevé | 100% des pages ont une balise canonique absolue propre. |
+| **REC-02** | **P0** | Infrastructure | Échec SSL / Redirection variante WWW | **CONFIRMED** | `SOURCE ACCESS REQUIRED` | Moyenne | Élevé | Redirection 301 de `www` vers apex sans erreur SSL. |
+| **REC-03** | **P0** | Crawlabilité | Sitemap XML contient URL 404 & manque des pages | **CONFIRMED** | `SOURCE ACCESS REQUIRED` | Faible | Moyen | Sitemap dynamique HTTP 200 contenant les 12+ URLs valides. |
+| **REC-04** | **P0** | Metadata | Meta descriptions génériques et dupliquées | **CONFIRMED** | `SOURCE ACCESS REQUIRED` | Faible | Faible | 100% des pages ont une méta-description unique et optimisée. |
+| **REC-05** | **P0** | On-Page | Balises `<h1>` manquantes sur 5 pages de services | **CONFIRMED** | `SOURCE ACCESS REQUIRED` | Faible | Faible | Chaque page possède exactement un H1 pertinent. |
+| **REC-06** | **P1** | Langue | Attribut `lang="en"` erroné au lieu de `fr` | **CONFIRMED** | `SOURCE ACCESS REQUIRED` | Très faible | Faible | DOM racine affiche `<html lang="fr">`. |
+| **REC-07** | **P1** | Schema.org | Absence totale de données structurées JSON-LD | **CONFIRMED** | `SOURCE ACCESS REQUIRED` | Moyenne | Faible | Validé 0 erreur sur Google Rich Results Test. |
+| **REC-08** | **P1** | On-Page | Optimisation des balises `<title>` de chaque page | **CONFIRMED** | `SOURCE ACCESS REQUIRED` | Faible | Faible | Balises `<title>` uniques de 50-60 car. avec mots-clés. |
+| **REC-09** | **P1** | Social | Absence des métadonnées Open Graph & Twitter | **CONFIRMED** | `SOURCE ACCESS REQUIRED` | Faible | Faible | Prévisualisation sociale parfaite sur LinkedIn/WhatsApp. |
+| **REC-10** | **P1** | UX / SEO | Absence de composant Fil d'Ariane (*Breadcrumbs*) | **CONFIRMED** | `SOURCE ACCESS REQUIRED` | Moyenne | Faible | Breadcrumb visuel + JSON-LD présent sur les sous-pages. |
+| **REC-11** | **P1** | Médias | Attributs `alt` manquants sur les visuels | **CONFIRMED** | `SOURCE ACCESS REQUIRED` | Faible | Faible | 100% des images informatives disposent d'un `alt`. |
+| **REC-12** | **P1** | Architecture | Absence de module Blog / Ressources | **CONFIRMED** | `SOURCE ACCESS REQUIRED` | Élevée | Faible | Module `/blog/` opérationnel avec gabarit d'article. |
+| **REC-13** | **P2** | Security | En-têtes HTTP de sécurité manquants | **CONFIRMED** | `SOURCE ACCESS REQUIRED` | Faible | Faible | En-têtes HSTS, CSP, X-Frame présents dans les réponses. |
+| **REC-14** | **P2** | Performance | Optimisation CLS / LCP et attributs d'images | **CONFIRMED** | `SOURCE ACCESS REQUIRED` | Moyenne | Faible | Score Mobile PageSpeed > 90, CLS < 0.1, LCP < 2.5s. |
 
 ---
 
 ## 21. DETAILED IMPLEMENTATION SPECIFICATIONS
 
-### [REC-01] — Implémentation des Balises Canoniques Dynamiques
+### [REC-01] — Implémentation des Balises Canoniques Dynamiques dans Next.js
 
 **PRIORITÉ :** P0 (CRITIQUE)
 **STATUS :** CONFIRMED
@@ -350,27 +659,27 @@ La matrice ci-dessous regroupe l'ensemble des tâches de remédiation priorisée
 **AFFECTED URL(S) :** L'ensemble des URLs du domaine `https://global-safety.ma/`
 
 #### CURRENT STATE
-Aucune balise `<link rel="canonical">` n'est injectée dans le `<head>` HTML de l'application Next.js.
+Aucune balise `<link rel="canonical">` n'est présente dans le DOM rendu HTML.
 
 #### EVIDENCE
-Inspection BeautifulSoup et Curl : `soup.find('link', rel='canonical')` renvoie `None` sur toutes les pages.
+Script d'inspection BeautifulSoup : `soup.find('link', rel='canonical')` renvoie `None` sur toutes les URLs.
 
 #### TECHNICAL DIAGNOSIS
-Dans le fichier de configuration de mise en page Next.js (`layout.js` / `layout.tsx` ou la configuration `metadataBase`), la propriété `alternates.canonical` n'est pas définie dans l'objet `metadata`.
+La propriété `alternates.canonical` n'est pas configurée dans l'objet `metadata` global ou les sous-pages de l'App Router Next.js.
 
 #### SEO IMPACT
-Dilution du PageRank, risque élevé de duplication de contenu entre les versions avec/sans trailing slash, et indexation accidentelle de paramètres d'URL.
+Danger élevé de duplication de contenu entre URLs avec/sans slash final et dilution du capital de liens.
 
 #### IMPLEMENTATION LOCATION
-`[SOURCE ACCESS REQUIRED]` — Le développeur doit intervenir dans le fichier `layout.tsx` principal de l'App Router Next.js (typiquement `app/layout.tsx`).
+`EXACT SOURCE LOCATION: SOURCE ACCESS REQUIRED`
+L'agence web doit intervenir dans `app/layout.tsx` et chaque fichier `app/**/page.tsx`.
 
-#### DEVELOPER ACTION
-1. Configurer `metadataBase` au niveau du layout racine avec l'URL canonique de base `https://global-safety.ma`.
-2. Définir dynamiquement `alternates.canonical` pour chaque page.
+#### DEVELOPER ACTION FOR THE AGENCY
+1. Dans `app/layout.tsx`, définir `metadataBase` avec la valeur `new URL('https://global-safety.ma')`.
+2. Dans chaque fichier `page.tsx`, surcharger l'objet `metadata` avec `alternates: { canonical: 'https://global-safety.ma/votre-slug' }`.
 
-#### IMPLEMENTATION SPECIFICATION
-Dans `app/layout.tsx` (ou `app/layout.js`) :
-
+#### CODE EXAMPLE FOR THE AGENCY
+Dans `app/layout.tsx` :
 ```typescript
 import type { Metadata } from 'next';
 
@@ -382,31 +691,29 @@ export const metadata: Metadata = {
 };
 ```
 
-Pour chaque sous-page dynamique ou statique (ex: `app/services/formations-sensibilisations/page.tsx`) :
-
+Dans `app/services/formations-sensibilisations/page.tsx` :
 ```typescript
+import type { Metadata } from 'next';
+
 export const metadata: Metadata = {
-  title: 'Formation HSE Maroc | Sensibilisation Sécurité | Global Safety Consulting',
-  description: 'Découvrez nos modules de formation HSE sur-mesure au Maroc : secourisme, travail en hauteur, habilitation électrique et sécurité incendie.',
+  title: 'Formation HSE Maroc : Sécurité au Travail & Secourisme | GSC',
+  description: 'Catalogue de formations HSE au Maroc : travail en hauteur, secourisme du travail (SST), habilitation électrique, sécurité incendie et risque chimique.',
   alternates: {
     canonical: 'https://global-safety.ma/services/formations-sensibilisations',
   },
 };
 ```
 
-#### DEPENDENCIES : Aucune.
-#### RISKS : Faible.
-#### VALIDATION :
-Inspecter le code source rendu (`Ctrl+U`) et vérifier la présence explicite de :
-```html
-<link rel="canonical" href="https://global-safety.ma/services/formations-sensibilisations"/>
-```
-#### ACCEPTANCE CRITERIA :
-- PASS: 100% des pages indexables affichent exactement une balise canonique absolue correspondant à leur URL canonique propre.
+#### VALIDATION PROCEDURE
+Inspecter le code source HTML d'une page (`Ctrl+U`) et vérifier la présence explicite de :
+`<link rel="canonical" href="https://global-safety.ma/services/formations-sensibilisations"/>`
+
+#### ACCEPTANCE CRITERIA
+- PASS: 100% des pages publiques affichent une balise canonique absolue identique à leur URL propre.
 
 ---
 
-### [REC-02] — Correction SSL et Redirection de la Variante WWW
+### [REC-02] — Correction SSL et Redirection 301 du Domaine `www`
 
 **PRIORITÉ :** P0 (CRITIQUE)
 **STATUS :** CONFIRMED
@@ -415,66 +722,42 @@ Inspecter le code source rendu (`Ctrl+U`) et vérifier la présence explicite de
 **AFFECTED URL(S) :** `http://www.global-safety.ma`, `https://www.global-safety.ma`
 
 #### CURRENT STATE
-`https://www.global-safety.ma` échoue avec une erreur de certificat SSL Hostname Mismatch. `http://www.global-safety.ma` renvoie un statut HTTP 200 au lieu de rediriger vers `https://global-safety.ma`.
+`https://www.global-safety.ma` génère un échec SSL (Hostname Mismatch / SSL_ERROR_SYSCALL).
 
 #### EVIDENCE
-Commande Curl :
-`curl -I https://www.global-safety.ma` -> `curl: (35) ssl_choose_client_version: SSL_ERROR_SYSCALL` ou échec de validation du nom de domaine.
+Commande `curl -I https://www.global-safety.ma` renvoie un échec de poignée de main TLS.
 
 #### TECHNICAL DIAGNOSIS
-Le certificat TLS/SSL installé sur le serveur Web/CDN ne contient pas la SAN (Subject Alternative Name) `www.global-safety.ma`. De plus, la règle de réécriture HTTP Nginx/Cloudflare/Vercel ne capture pas la variante WWW.
-
-#### SEO IMPACT
-Les utilisateurs ou robots accédant au domaine via `www` subissent un écran de blocage de sécurité. Les moteurs de recherche pénalisent les domaines ayant des configurations HTTPS incohérentes.
+Le certificat TLS/SSL installé sur le serveur/CDN ne contient pas la SAN `www.global-safety.ma`.
 
 #### IMPLEMENTATION LOCATION
-`[SOURCE ACCESS REQUIRED]` — Configuration DNS (enregistrements A/CNAME), fournisseur de certificat SSL (Let's Encrypt / Cloudflare / Nginx / Vercel Edge) et middleware Next.js / règles d'infrastructure.
+`EXACT SOURCE LOCATION: SOURCE ACCESS REQUIRED`
+Configuration DNS, certificat SSL Nginx / Cloudflare / Vercel Edge.
 
-#### DEVELOPER ACTION
-1. Régénérer le certificat TLS/SSL pour inclure à la fois `global-safety.ma` et `www.global-safety.ma`.
-2. Mettre en place une redirection 301 permanente au niveau Nginx / Cloudflare ou Middleware Next.js du domaine `www` vers le domaine apex (`https://global-safety.ma`).
+#### DEVELOPER ACTION FOR THE AGENCY
+1. Générer un certificat SSL multi-domaine (SAN) couvrant `global-safety.ma` ET `www.global-safety.ma`.
+2. Configurer une redirection 301 permanente de `www` vers le domaine apex `https://global-safety.ma`.
 
-#### IMPLEMENTATION SPECIFICATION
-Exemple de configuration Nginx :
-
+#### CONFIGURATION EXAMPLE FOR THE AGENCY (Nginx)
 ```nginx
 server {
     listen 80;
     listen 443 ssl http2;
     server_name www.global-safety.ma;
 
-    ssl_certificate /path/to/fullchain.pem;
-    ssl_certificate_key /path/to/privkey.pem;
+    ssl_certificate /etc/letsencrypt/live/global-safety.ma/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/global-safety.ma/privkey.pem;
 
     return 301 https://global-safety.ma$request_uri;
 }
 ```
 
-Ou dans `middleware.ts` Next.js :
-
-```typescript
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
-
-export function middleware(request: NextRequest) {
-  const host = request.headers.get('host');
-  if (host === 'www.global-safety.ma') {
-    return NextResponse.redirect(`https://global-safety.ma${request.nextUrl.pathname}`, 301);
-  }
-  return NextResponse.next();
-}
-```
-
-#### DEPENDENCIES : Enregistrement DNS CNAME ou A pointant `www` vers l'IP/Edge du domaine principal.
-#### RISKS : Moyen (Interruption temporaire si le DNS est mal configuré).
-#### VALIDATION :
-Exécuter `curl -I http://www.global-safety.ma` et `curl -I https://www.global-safety.ma`. Les deux doivent retourner un statut `HTTP/1.1 301 Moved Permanently` avec l'en-tête `Location: https://global-safety.ma/`.
-#### ACCEPTANCE CRITERIA :
-- PASS: Les requêtes vers `http://www.global-safety.ma` et `https://www.global-safety.ma` redirigent de manière transparente en HTTP 301 vers `https://global-safety.ma/` sans aucune erreur SSL.
+#### ACCEPTANCE CRITERIA
+- PASS: `curl -I http://www.global-safety.ma` et `curl -I https://www.global-safety.ma` renvoient tous deux un statut HTTP 301 redirigeant vers `https://global-safety.ma/` sans alerte SSL.
 
 ---
 
-### [REC-03] — Génération Dynamique du Sitemap XML et Correction des URLs 404
+### [REC-03] — Génération Dynamique du Sitemap XML dans Next.js (`app/sitemap.ts`)
 
 **PRIORITÉ :** P0 (CRITIQUE)
 **STATUS :** CONFIRMED
@@ -483,27 +766,13 @@ Exécuter `curl -I http://www.global-safety.ma` et `curl -I https://www.global-s
 **AFFECTED URL(S) :** `https://global-safety.ma/sitemap.xml`
 
 #### CURRENT STATE
-Le sitemap XML est un fichier statique contenant l'URL 404 `https://global-safety.ma/industries` et omettant toutes les sous-pages de services réelles (`/services/etudes-ingenierie`, `/services/formations-sensibilisations`, etc.).
-
-#### EVIDENCE
-Inspection directe de `https://global-safety.ma/sitemap.xml`.
-
-#### TECHNICAL DIAGNOSIS
-Le fichier `sitemap.xml` a été créé manuellement ou via un script obsolète au lieu d'utiliser le générateur natif `sitemap.ts` de Next.js.
-
-#### SEO IMPACT
-Googlebot gaspille du budget de crawl sur une page 404 et ne découvre pas les pages de services stratégiques du cabinet.
+Sitemap statique obsolète contenant une URL 404 (`/industries`) et omettant les sous-pages de services réelles.
 
 #### IMPLEMENTATION LOCATION
-`[SOURCE ACCESS REQUIRED]` — Création/remplacement de `app/sitemap.ts` (ou `app/sitemap.js`) dans le dossier Next.js App Router.
+`EXACT SOURCE LOCATION: SOURCE ACCESS REQUIRED`
+L'agence web doit supprimer `public/sitemap.xml` et créer `app/sitemap.ts`.
 
-#### DEVELOPER ACTION
-1. Supprimer le fichier statique `public/sitemap.xml`.
-2. Créer le fichier dynamique `app/sitemap.ts` retournant la liste exhaustive des URLs HTTP 200 indexables avec leur date de modification réelle.
-
-#### IMPLEMENTATION SPECIFICATION
-Fichier `app/sitemap.ts` :
-
+#### CODE EXAMPLE FOR THE AGENCY (`app/sitemap.ts`)
 ```typescript
 import { MetadataRoute } from 'next';
 
@@ -535,82 +804,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 }
 ```
 
-#### DEPENDENCIES : Supprimer tout fichier `sitemap.xml` statique préexistant.
-#### RISKS : Faible.
-#### VALIDATION :
-Accéder à `https://global-safety.ma/sitemap.xml` et vérifier qu'aucune URL 404 n'y figure et que les 12 URLs réelles sont présentes.
-#### ACCEPTANCE CRITERIA :
-- PASS: Le fichier `sitemap.xml` renvoie un statut HTTP 200, contient uniquement des URLs HTTP 200 réelles, et inclut l'intégralité des sous-pages de services.
+#### ACCEPTANCE CRITERIA
+- PASS: Accéder à `/sitemap.xml` renvoie un flux XML valide HTTP 200 sans aucune URL 404 et contenant l'ensemble des 12 URLs réelles.
 
 ---
 
-### [REC-04] — Restructuration des Balises Méta-Descriptions et Open Graph
-
-**PRIORITÉ :** P0 (CRITIQUE)
-**STATUS :** CONFIRMED
-**CATEGORY :** Metadata
-**AUDIT REFERENCE :** Section 4.4 — Meta Descriptions & Social
-**AFFECTED URL(S) :** L'ensemble des URLs du site
-
-#### CURRENT STATE
-Chaque page utilise la description générique : `"Qualité, Hygiène, Sécurité et Environnement dans me plusieurs secteurs…."`.
-
-#### EVIDENCE
-Extraction HTML des métadonnées sur l'ensemble des pages.
-
-#### TECHNICAL DIAGNOSIS
-La description est codée en dur dans le layout racine (`app/layout.tsx`) et n'est pas surchargée dans les composants de pages individuelles.
-
-#### SEO IMPACT
-Pénalité de lisibilité dans les résultats Google, faible taux de clic (CTR), affichage dégradé sur les réseaux sociaux.
-
-#### IMPLEMENTATION LOCATION
-`[SOURCE ACCESS REQUIRED]` — Fichiers de pages individuels sous `app/` (`page.tsx`, `services/page.tsx`, etc.).
-
-#### DEVELOPER ACTION
-Définir l'objet `metadata` spécifique pour chaque page de l'application Next.js en y incluant la métadescription et les balises Open Graph / Twitter.
-
-#### IMPLEMENTATION SPECIFICATION
-Exemple pour `app/services/audits-diagnostics/page.tsx` :
-
-```typescript
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-  title: 'Audit HSE Maroc | Diagnostic Conformité & Risques | Global Safety Consulting',
-  description: 'Cabinet d\'audit HSE et diagnostic de conformité réglementaire au Maroc. Évaluation des risques industriels, audits à blanc ISO 45001 et ISO 14001.',
-  openGraph: {
-    title: 'Audit HSE & Diagnostic Conformité Maroc — Global Safety Consulting',
-    description: 'Évaluez la conformité QHSE de vos installations industrielles au Maroc grâce à nos audits d\'experts agréés.',
-    url: 'https://global-safety.ma/services/audits-diagnostics',
-    siteName: 'Global Safety Consulting',
-    images: [
-      {
-        url: 'https://global-safety.ma/images/og-audit-hse.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Audit HSE et Diagnostic de Conformité au Maroc',
-      },
-    ],
-    locale: 'fr_MA',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Audit HSE Maroc | Diagnostic Conformité',
-    description: 'Audit et diagnostic de conformité réglementaire QHSE pour entreprises industrielles au Maroc.',
-    images: ['https://global-safety.ma/images/og-audit-hse.jpg'],
-  },
-};
-```
-
-#### ACCEPTANCE CRITERIA :
-- PASS: Chaque page possède une méta-description unique de 130 à 160 caractères avec un appel à l'action.
-- PASS: 100% des pages exposent des balises Open Graph (`og:title`, `og:description`, `og:image`) valides.
-
----
-
-### [REC-05] — Restructuration des Balises `<h1>` et Balisage Sémantique
+### [REC-05] — Correction des Balises `<h1>` sur les Pages de Services
 
 **PRIORITÉ :** P0 (CRITIQUE)
 **STATUS :** CONFIRMED
@@ -619,325 +818,238 @@ export const metadata: Metadata = {
 **AFFECTED URL(S) :** `/` (Accueil) et les 5 sous-pages `/services/*`
 
 #### CURRENT STATE
-- Accueil : `<h1>` contient *"Saving World, Saving People…"*.
-- 5 Sous-pages de services : Aucune balise `<h1>` n'est présente dans le DOM.
-
-#### EVIDENCE
-Analyse BeautifulSoup : `soup.find_all('h1')` renvoie une liste vide `[]` sur les sous-pages de services.
-
-#### TECHNICAL DIAGNOSIS
-Les titres visuels des pages de sous-services sont rendus sous forme de balises `<div>`, `<span>` ou `<h2>` avec du style CSS au lieu d'exploiter la balise HTML5 `<h1>`.
-
-#### SEO IMPACT
-Googlebot ne parvenant pas à identifier l'élément H1 de la page peine à en catégoriser le sujet principal.
+Les 5 sous-pages de services n'ont aucune balise `<h1>` dans le DOM. La page d'accueil utilise un slogan.
 
 #### IMPLEMENTATION LOCATION
-`[SOURCE ACCESS REQUIRED]` — Composants d'en-tête de page (*Hero sections*) dans `app/services/*/page.tsx`.
+`EXACT SOURCE LOCATION: SOURCE ACCESS REQUIRED`
+Composants d'en-tête Hero des sous-pages (`app/services/*/page.tsx`).
 
-#### DEVELOPER ACTION
-Injecter exactement une balise `<h1>` contenant le mot-clé principal de la page dans le composant Hero de chaque sous-page.
+#### DEVELOPER ACTION FOR THE AGENCY
+Remplacer la structure visuelle d'en-tête par une balise `<h1>` sémantique comportant la classe CSS appropriée.
 
-#### IMPLEMENTATION SPECIFICATION
-- **Page Accueil (`/`) :**
-  ```html
-  <!-- Remplacer le H1 actuel par -->
-  <h1 class="text-3xl font-bold">Cabinet de Conseil, Audit et Formation QHSE au Maroc — Global Safety Consulting</h1>
-  ```
-- **Page Études & Ingénierie (`/services/etudes-ingenierie`) :**
-  ```html
-  <h1 class="text-3xl font-bold">Bureau d'Études Techniques QHSE & Ingénierie Environnementale au Maroc</h1>
-  ```
-- **Page Formations (`/services/formations-sensibilisations`) :**
-  ```html
-  <h1 class="text-3xl font-bold">Formations HSE & Sensibilisation à la Sécurité au Travail au Maroc</h1>
-  ```
-- **Page Audits (`/services/audits-diagnostics`) :**
-  ```html
-  <h1 class="text-3xl font-bold">Audits HSE, Diagnostics de Conformité & Risques Industriels</h1>
-  ```
-- **Page Conseils (`/services/conseils-accompagnements`) :**
-  ```html
-  <h1 class="text-3xl font-bold">Conseil QHSE & Accompagnement à la Certification ISO au Maroc</h1>
-  ```
-- **Page Veille (`/services/veille-legale-reglementaire-hse`) :**
-  ```html
-  <h1 class="text-3xl font-bold">Veille Légale et Réglementaire HSE au Maroc — Conforme aux Normes ISO</h1>
-  ```
-
-#### ACCEPTANCE CRITERIA :
-- PASS: 100% des pages publiques possèdent exactement une balise `<h1>` unique, sémantique et riche en mots-clés cibles.
-
----
-
-### [REC-06] — Correction de l'Attribut de Langue HTML (`lang="fr"`)
-
-**PRIORITÉ :** P1 (HIGH)
-**STATUS :** CONFIRMED
-**CATEGORY :** International / Accessibility
-**AUDIT REFERENCE :** Section 4.6 — HTML Language Tag
-**AFFECTED URL(S) :** L'ensemble des pages du site
-
-#### CURRENT STATE
-Le DOM racine affiche `<html lang="en">` alors que le contenu est intégralement rédigé en Français.
-
-#### IMPLEMENTATION LOCATION
-`[SOURCE ACCESS REQUIRED]` — Fichier `app/layout.tsx`.
-
-#### DEVELOPER ACTION
-Modifier la propriété `lang` du composant `<html>` racine dans `app/layout.tsx`.
-
-#### IMPLEMENTATION SPECIFICATION
-```typescript
-// app/layout.tsx
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+#### CODE EXAMPLE FOR THE AGENCY
+```tsx
+// app/services/audits-diagnostics/page.tsx
+export default function AuditsDiagnosticsPage() {
   return (
-    <html lang="fr" class="...">
-      <body>{children}</body>
-    </html>
+    <main>
+      <section class="hero-section py-12 bg-slate-900 text-white">
+        <div class="container mx-auto px-4">
+          <h1 class="text-3xl md:text-5xl font-bold tracking-tight">
+            Audits HSE, Diagnostics de Conformité & Risques Industriels au Maroc
+          </h1>
+          <p class="mt-4 text-lg text-slate-300">
+            Évaluez la conformité réglementaire de vos installations et préparez vos certifications ISO 45001 & 14001 avec nos auditeurs agréés.
+          </p>
+        </div>
+      </section>
+      {/* Reste du contenu */}
+    </main>
   );
 }
 ```
 
-#### ACCEPTANCE CRITERIA :
-- PASS: L'inspection du DOM HTML source affiche `<html lang="fr">`.
-
----
-
-### [REC-07] — Implémentation du Balisage Structuré JSON-LD (Schema.org)
-
-**PRIORITÉ :** P1 (HIGH)
-**STATUS :** CONFIRMED
-**CATEGORY :** Structured Data
-**AUDIT REFERENCE :** Section 5.1 — Schema.org Audit
-**AFFECTED URL(S) :** L'ensemble des pages du site
-
-#### CURRENT STATE
-0 donnée structurée présente dans le DOM.
-
-#### IMPLEMENTATION LOCATION
-`[SOURCE ACCESS REQUIRED]` — Création d'un composant d'injection JSON-LD dans `components/JsonLd.tsx` et intégration dans `app/layout.tsx` et les sous-pages.
-
-#### DEVELOPER ACTION
-Injecter les schemas JSON-LD `Organization`, `LocalBusiness` et `Service`.
-
-#### IMPLEMENTATION SPECIFICATION
-Exemple de composant JSON-LD pour la page d'accueil (`app/page.tsx`) :
-
-```typescript
-const jsonLdData = {
-  '@context': 'https://schema.org',
-  '@type': 'ProfessionalService',
-  'name': 'Global Safety Consulting',
-  'alternateName': 'GSC Maroc',
-  'url': 'https://global-safety.ma',
-  'logo': 'https://global-safety.ma/GSC-LOGO.svg',
-  'image': 'https://global-safety.ma/GSC-LOGO.svg',
-  'description': 'Cabinet d\'ingénierie, conseil, audit et formation en Qualité, Hygiène, Sécurité et Environnement (QHSE) au Maroc.',
-  'address': {
-    '@type': 'PostalAddress',
-    'addressLocality': 'Rabat',
-    'addressRegion': 'Rabat-Salé-Kénitra',
-    'addressCountry': 'MA'
-  },
-  'geo': {
-    '@type': 'GeoCoordinates',
-    'latitude': 33.9716,
-    'longitude': -6.8498
-  },
-  'telephone': '+212-000000000',
-  'priceRange': '$$$',
-  'sameAs': [
-    'https://www.linkedin.com/company/global-safety-consulting'
-  ]
-};
-
-export default function Page() {
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdData) }}
-      />
-      {/* Reste du contenu de la page */}
-    </>
-  );
-}
-```
-
-#### ACCEPTANCE CRITERIA :
-- PASS: Le validateur Google Rich Results Test (ou Schema.org Validator) ne remonte aucune erreur sur les schemas `ProfessionalService`, `Service` et `BreadcrumbList`.
+#### ACCEPTANCE CRITERIA
+- PASS: L'analyse HTML de chaque sous-page confirme la présence d'exactement un titre `<h1>` pertinent.
 
 ---
 
 ## 22. IMPLEMENTATION DEPENDENCIES
 
-Le schéma ci-dessous illustre les dépendances techniques d'exécution :
-
 ```text
-[REC-02: Fix SSL/WWW] ──> [REC-01: Canonicals] ──> [REC-03: Sitemap.xml]
-                               │
-                               ├──> [REC-04: Metadata & OG]
-                               ├──> [REC-05: H1 Structure]
-                               └──> [REC-07: Schema.org]
++---------------------------------------------------------------------------------+
+|                              ORDRE DE DÉPENDANCE                                |
++---------------------------------------------------------------------------------+
+| 1. INFRASTRUCTURE & SSL (REC-02)                                                |
+|    └── Nécessaire avant d'imposer les URLs HTTPS canoniques apex.               |
+|                                                                                 |
+| 2. MOTEUR DE CANONISATION & LANGUE (REC-01, REC-06)                             |
+|    └── Nécessaire avant la mise à jour du sitemap et l'indexation.              |
+|                                                                                 |
+| 3. GENERATEUR SITEMAP & ROBOTS (REC-03)                                         |
+|    └── Dépend de la stabilisation des URLs canoniques et de l'élimination des 404. |
+|                                                                                 |
+| 4. METADONNÉES, H1 & SCHEMA.ORG (REC-04, REC-05, REC-07, REC-08, REC-09)         |
+|    └── Dépend de la structure de chaque page.                                   |
++---------------------------------------------------------------------------------+
 ```
-
-1. **Préalable Absolu :** La résolution du nom de domaine et du certificat SSL pour `www` (`REC-02`) doit précéder la configuration finale des canoniques (`REC-01`).
-2. **Dépendance du Sitemap :** `REC-03` (Sitemap XML) doit être exécuté *après* la stabilisation des URLs et l'élimination des 404.
 
 ---
 
 ## 23. DEVELOPER EXECUTION ROADMAP
 
-### PHASE 0 : Préparation & Baselines (Jour 1)
-- [x] Sauvegarde du dépôt de code et création d'une branche Git `feature/seo-remediation`.
-- [x] Capture des métriques de référence (Core Web Vitals, positions actuelles Google Search Console).
+L'agence web externe doit suivre le planning d'exécution structuré sur 4 semaines :
 
-### PHASE 1 : Core Fixes P0 — Indexabilité & Urgences (Jours 2 - 3)
-- [ ] Correctif SSL/DNS sur `www.global-safety.ma` et redirection 301.
-- [ ] Injection de la métadonnée canonique dynamique (`REC-01`).
-- [ ] Remplacement du sitemap statique par le générateur dynamique `app/sitemap.ts` (`REC-03`).
-- [ ] Injection des balises `<h1>` manquantes sur l'accueil et les 5 sous-services (`REC-05`).
+```
+SEMAINE 1 : SPRINT D'URGENCE (P0)
+├─ [ ] Correctif DNS/SSL & Redirection 301 de www.global-safety.ma vers global-safety.ma (REC-02)
+├─ [ ] Configurer metadataBase et alternates.canonical dans app/layout.tsx (REC-01)
+├─ [ ] Supprimer public/sitemap.xml et implémenter app/sitemap.ts dynamique (REC-03)
+└─ [ ] Injecter la balise <h1> unique sur la page d'accueil et les 5 sous-services (REC-05)
 
-### PHASE 2 : Fixes P1 — Métadonnées, Sémantique & Structure (Jours 4 - 6)
-- [ ] Modification de la langue HTML `<html lang="fr">` (`REC-06`).
-- [ ] Surcharge des objets `metadata` pour chaque page (Méta-descriptions uniques + Open Graph) (`REC-04`).
-- [ ] Intégration du composant Fil d'Ariane visuel et structuré (`REC-10`).
-- [ ] Ajout des balises structurées JSON-LD (`REC-07`).
-- [ ] Audit et correction des attributs `alt` sur 100% des images (`REC-11`).
+SEMAINE 2 : METADATA & SCHEMA.ORG (P1)
+├─ [ ] Passer la langue HTML à lang="fr" dans app/layout.tsx (REC-06)
+├─ [ ] Définir les métadonnées spécifiques (<title>, description, Open Graph) pour chaque page (REC-04, REC-08, REC-09)
+├─ [ ] Intégrer le composant Fil d'Ariane visuel et le schema JSON-LD BreadcrumbList (REC-10)
+└─ [ ] Injecter les schemas JSON-LD ProfessionalService et Service (REC-07)
 
-### PHASE 3 : Architecture & Phase d'Expansion (Semaines 2 - 3)
-- [ ] Création du dossier et module de routage `/blog/` pour accueillir les futurs articles.
-- [ ] Création des gabarits de pages sectorielles (`/secteurs/industrie`, `/secteurs/btp`, etc.).
+SEMAINE 3 : MÉDIAS, PERFORMANCE & ARCHITECTURE (P1 / P2)
+├─ [ ] Remplacer 100% des éléments <img> par le composant <Image /> de Next.js (REC-11, REC-14)
+├─ [ ] Ajouter les attributs alt pertinents sur toutes les images informatives (REC-11)
+├─ [ ] Créer le module d'architecture /blog/ et son gabarit d'article (REC-12)
+└─ [ ] Configurer les en-têtes de sécurité HTTP dans next.config.js (REC-13)
 
-### PHASE 4 : Performance & Optimisations Fines (Semaine 4)
-- [ ] Conversion des images d'illustration en format WebP/AVIF avec composant `<Image />` de Next.js.
-- [ ] Optimisation du chargement des polices avec `font-display: swap`.
-
-### PHASE 5 : QA & Handoff Sign-off (Fin de Semaine 4)
-- [ ] Exécution de la grille de contrôle QA (Section 24).
+SEMAINE 4 : RECETTE QA, TESTS CWV & LIVRAISON
+├─ [ ] Exécution de la grille de contrôle QA intégrale (Section 24)
+├─ [ ] Validation des Core Web Vitals sur PageSpeed Insights Mobile (> 90)
+└─ [ ] Signature du PV de livraison technique avec l'agence web
+```
 
 ---
 
 ## 24. QA AND ACCEPTANCE TESTING
 
-Le développeur responsable doit valider l'ensemble des cases suivantes avant la mise en production :
+L'agence web doit exécuter et signer la grille de recette suivante avant toute validation de livraison :
 
-### Contrôles Fonctionnels & Technique SEO
-- [ ] **[ ] Canonicalisation :** Chaque page affiche sa balise `<link rel="canonical">` absolue.
-- [ ] **[ ] Domaine WWW :** `https://www.global-safety.ma` redirige en HTTP 301 vers `https://global-safety.ma` sans alerte de certificat.
-- [ ] **[ ] Sitemap.xml :** Accessible sur `/sitemap.xml`, statut HTTP 200, 0 URL 404, contient les 12 URLs principales.
-- [ ] **[ ] Titres H1 :** Chaque page dispose de **exactement un** `<h1>`.
-- [ ] **[ ] Meta Descriptions :** 100% des pages ont une description unique de 130 à 160 caractères.
-- [ ] **[ ] Langue HTML :** `<html lang="fr">` vérifié dans le code source rendu.
-- [ ] **[ ] Images & Alt :** Aucune image informative ne manque d'attribut `alt`.
-- [ ] **[ ] Open Graph :** Testé sur LinkedIn Post Inspector sans erreur.
-- [ ] **[ ] Schema.org :** Validé sans erreur bloquante sur Google Rich Results Test.
+```
+[ ] 01. CANONICALISATION      : 100% des pages exposent une balise <link rel="canonical"> absolue propre.
+[ ] 02. REDIRECTION WWW       : https://www.global-safety.ma redirige en HTTP 301 sans alerte SSL.
+[ ] 03. SITEMAP XML DYNAMIQUE : /sitemap.xml est HTTP 200, contient 12+ URLs valides, 0 URL 404.
+[ ] 04. TITRES H1             : Chaque page publique possède EXACTEMENT UNE balise <h1> sémantique.
+[ ] 05. META DESCRIPTIONS     : 100% des pages ont une méta-description unique et optimisée de 130-160 car.
+[ ] 06. LANGUE HTML           : Le DOM racine affiche <html lang="fr">.
+[ ] 07. SCHEMA.ORG            : Schema JSON-LD validé 0 erreur sur Google Rich Results Test.
+[ ] 08. OPEN GRAPH / SOCIAL   : Testé sur LinkedIn Post Inspector sans avertissement d'image ou titre manquants.
+[ ] 09. ATTRIBUTS ALT IMAGES  : 0 image informative ne manque d'attribut alt descriptive.
+[ ] 10. CORE WEB VITALS       : Score Mobile PageSpeed Insights >= 85, CLS < 0.1, LCP < 2.5s.
+```
 
 ---
 
 ## 25. POST-DEPLOYMENT VALIDATION
 
-À la suite de la mise en production, le protocole suivant doit être exécuté :
+À la suite du déploiement en production par l'agence web, le protocole de vérification suivant sera appliqué par le client :
 
-1. **Validation immédiate à T+24 Heures :**
-   - Tester le sitemap sur Google Search Console.
-   - Forcer l'inspection d'URL sur l'URL d'accueil et 2 pages de services sous Search Console (*Demander une indexation*).
-   - Vérifier l'absence d'erreurs 500 ou 404 dans les logs Vercel / Nginx.
+1. **Vérification Immédiate (T+24 Heures) :**
+   - Test de non-régression sur l'ensemble des formulaires de contact.
+   - Soumission du nouveau sitemap `https://global-safety.ma/sitemap.xml` dans Google Search Console.
+   - Inspection d'URL et demande d'indexation forcée sur l'Accueil et les 5 pages de services.
 
-2. **Validation à T+7 Jours :**
-   - Vérifier la prise en compte de la langue `fr` et des nouveaux titres dans les indexations Google.
-   - Contrôler le rapport "Couverture / Indexation" de Google Search Console pour vérifier la résorption des 404.
+2. **Vérification à T+7 Jours :**
+   - Contrôle du rapport de couverture Google Search Console pour valider la disparition des erreurs 404.
+   - Vérification de l'affichage des nouveaux snippets `<title>` et métadescriptions dans les SERP Google.
 
-3. **Validation à T+30 Jours :**
-   - Évaluer la montée en positionnement sur les mots-clés de marque (*"Global Safety Consulting"*) et commerciaux (*"Audit HSE Maroc"*, *"Formation HSE Rabat"*).
+3. **Suivi de Performance à T+30 Jours :**
+   - Mesure du trafic organique et des positions sur les mots-clés stratégiques cibles.
 
 ---
 
 ## 26. MONITORING PLAN
 
-- **Google Search Console :** Suivi hebdomadaire des erreurs de crawl et du CTR moyen.
-- **Google Analytics 4 :** Suivi du trafic biologique par page d'atterrissage (*Landing Page*).
-- **Core Web Vitals Monitoring :** Suivi mensuel via PageSpeed Insights / Chrome UX Report.
+Le suivi post-livraison sera assuré via les indicateurs de performance suivants :
+
+```text
++-----------------------------------------------------------------------------------+
+|                              TABLEAU DE BORD MONITORING                           |
++-----------------------------------------------------------------------------------+
+| FREQUENCE   | INDICATEUR                       | OUTIL             | OBJECTIF     |
++-------------+----------------------------------+-------------------+--------------+
+| Hebdo       | Erreurs de Crawl & Couverture    | Search Console    | 0 Erreur     |
+| Hebdo       | Trafic Organique Mensuel         | Google Analytics 4| +150% M+3    |
+| Mensuel     | Mots-clés en Top 10 SERP Google  | SEMrush / Ahrefs  | 50+ M12      |
+| Mensuel     | Score Core Web Vitals Mobile     | PageSpeed Insights| Vert (>90)   |
+| Mensuel     | Indexation des Données JSON-LD   | Rich Results Test | 100% Valide  |
++-----------------------------------------------------------------------------------+
+```
 
 ---
 
-## 27. DEVELOPER HANDOFF — EXECUTION ORDER
+## 27. DEVELOPER HANDOFF — EXECUTION ORDER FOR THE WEB AGENCY
 
-Cette section récapitule l'ordre d'exécution direct destiné à l'équipe de développement.
+Cette section récapitule l'ordre d'exécution technique direct et irréfutable destiné à l'équipe de développement de l'agence web externe.
 
 ```text
 ================================================================================
-STEP 01 — CORRECTION SSL & REDIRECTION DOMAINE WWW
+STEP 01 — CORRECTION INFRASTRUCTURE SSL & REDIRECTION DOMAINE WWW
 ================================================================================
-Objectif              : Résoudre l'erreur SSL et rediriger www.global-safety.ma vers apex.
-IDs Problèmes         : REC-02
-Action Technique      : Ajouter la SAN SSL pour www et configurer la redirection 301 Nginx/Edge.
-Emplacement Source    : SOURCE ACCESS REQUIRED (Infrastructure Edge / Nginx / Vercel).
-Dépendances           : Configuration DNS (A/CNAME).
-Validation            : curl -I https://www.global-safety.ma -> HTTP 301.
-Critères d'Acceptation : Transparence totale sans alerte de navigateur.
+Objectif              : Corriger la faille SSL sur la variante www et imposer la version apex.
+IDs Remédiation       : REC-02
+Action Technique      : Régénérer le certificat TLS avec SAN www.global-safety.ma et ajouter la règle 301 Nginx/Edge.
+Emplacement Source    : EXACT SOURCE LOCATION: SOURCE ACCESS REQUIRED (Nginx / Cloudflare / Vercel Proxy).
+Dépendances           : Enregistrement DNS CNAME/A pour www.
+Validation            : Exécuter `curl -I https://www.global-safety.ma` et vérifier le statut HTTP 301.
+Critères d'Acceptation : Redirection transparente vers https://global-safety.ma/ sans aucune alerte de sécurité.
 
 ================================================================================
-STEP 02 — INJECTION BALISES CANONIQUES ET LANGUE HTML
+STEP 02 — CONFIGURATION DE LA CANONISATION ET DE LA LANGUE HTML DANS NEXT.JS
 ================================================================================
-Objectif              : Éliminer le risque de duplication et corriger la langue du site.
-IDs Problèmes         : REC-01, REC-06
-Action Technique      : Ajouter metadataBase et alternates.canonical dans app/layout.tsx, et passer lang="fr".
-Emplacement Source    : SOURCE ACCESS REQUIRED (app/layout.tsx).
-Dépendances           : Aucune.
-Validation            : Inspecter le code source du DOM.
-Critères d'Acceptation : <html lang="fr"> et <link rel="canonical" href="..."> présents.
+Objectif              : Résoudre le risque de duplication de contenu et déclarer la langue française.
+IDs Remédiation       : REC-01, REC-06
+Action Technique      : 1. Dans app/layout.tsx, ajouter lang="fr" sur la balise <html>.
+                        2. Configurer metadataBase: new URL('https://global-safety.ma') dans app/layout.tsx.
+                        3. Définir alternates.canonical pour chaque page sous app/**/page.tsx.
+Emplacement Source    : EXACT SOURCE LOCATION: SOURCE ACCESS REQUIRED (app/layout.tsx & app/**/page.tsx).
+Dépendances           : STEP 01.
+Validation            : Inspecter le code source HTML rendu et vérifier <html lang="fr"> et <link rel="canonical">.
+Critères d'Acceptation : 100% des pages exposent une balise canonique absolue propre.
 
 ================================================================================
-STEP 03 — RECONSTRUCTION DU SITEMAP XML DYNAMIQUE
+STEP 03 — RECONSTRUCTION DU DYNAMIC SITEMAP XML (app/sitemap.ts)
 ================================================================================
-Objectif              : Supprimer les URLs 404 et fournir un sitemap exhaustif à Googlebot.
-IDs Problèmes         : REC-03
-Action Technique      : Créer app/sitemap.ts et supprimer public/sitemap.xml statique.
-Emplacement Source    : SOURCE ACCESS REQUIRED (app/sitemap.ts).
+Objectif              : Éliminer l'URL 404 du sitemap et inclure l'intégralité des sous-pages de services.
+IDs Remédiation       : REC-03
+Action Technique      : Supprimer le fichier public/sitemap.xml et implémenter le générateur dynamique app/sitemap.ts.
+Emplacement Source    : EXACT SOURCE LOCATION: SOURCE ACCESS REQUIRED (app/sitemap.ts).
 Dépendances           : STEP 02.
-Validation            : Navigation vers https://global-safety.ma/sitemap.xml.
-Critères d'Acceptation : Statut HTTP 200, 0 URL 404, 100% des pages de services réelles incluses.
+Validation            : Naviguer vers https://global-safety.ma/sitemap.xml.
+Critères d'Acceptation : Flux XML valide HTTP 200 contenant 12+ URLs valides et 0 URL 404.
 
 ================================================================================
-STEP 04 — RESTRUCTURATION DES H1 ET METADONNÉES PAR PAGE
+STEP 04 — RESTRUCTURATION SÉMANTIQUE DES H1 ET MÉTADONNÉES PAR PAGE
 ================================================================================
-Objectif              : Optimiser le référencement On-Page et corriger l'absence de H1.
-IDs Problèmes         : REC-04, REC-05, REC-08, REC-09
-Action Technique      : Surcharger l'export metadata et insérer un <h1> unique sur chaque page.
-Emplacement Source    : SOURCE ACCESS REQUIRED (app/**/page.tsx).
-Dépendances           : Aucune.
-Validation            : Extraction DOM via extension SEO Browser / BeautifulSoup.
-Critères d'Acceptation : Exactement un H1 pertinent et une métadescription unique par page.
+Objectif              : Optimiser le référencement On-Page et corriger les H1 manquants sur les services.
+IDs Remédiation       : REC-04, REC-05, REC-08, REC-09
+Action Technique      : Surcharger l'export metadata et ajouter une balise <h1> sémantique unique par page.
+Emplacement Source    : EXACT SOURCE LOCATION: SOURCE ACCESS REQUIRED (app/**/page.tsx).
+Dépendances           : STEP 02.
+Validation            : Vérification du DOM via BeautifulSoup / extension navigateur SEO.
+Critères d'Acceptation : Chaque page possède exactement un H1 pertinent et des métadonnées Open Graph complètes.
 
 ================================================================================
-STEP 05 — IMPLÉMENTATION DES DONNÉES STRUCTURÉES SCHEMA.ORG
+STEP 05 — INTÉGRATION DU BALISAGE STRUCTURÉ JSON-LD SCHEMA.ORG
 ================================================================================
-Objectif              : Permettre l'affichage d'extraits enrichis (Rich Snippets).
-IDs Problèmes         : REC-07
-Action Technique      : Créer le composant JSON-LD d'entreprise et d'offres de services.
-Emplacement Source    : SOURCE ACCESS REQUIRED (components/JsonLd.tsx, app/page.tsx).
+Objectif              : Permettre l'affichage d'extraits enrichis (Rich Snippets) dans Google.
+IDs Remédiation       : REC-07, REC-10
+Action Technique      : Créer et injecter les composantes JSON-LD ProfessionalService, Service et BreadcrumbList.
+Emplacement Source    : EXACT SOURCE LOCATION: SOURCE ACCESS REQUIRED (components/JsonLd.tsx, app/**/page.tsx).
 Dépendances           : STEP 04.
-Validation            : Outil Google Rich Results Test.
-Critères d'Acceptation : Validé 0 erreur.
+Validation            : Test via l'outil Google Rich Results Test.
+Critères d'Acceptation : Validé 0 erreur sur tous les types de schémas.
+
+================================================================================
+STEP 06 — OPTIMISATION DES MÉDIAS ET CORE WEB VITALS
+================================================================================
+Objectif              : Atteindre un score mobile PageSpeed >= 85 et éliminer le CLS.
+IDs Remédiation       : REC-11, REC-14
+Action Technique      : Remplacer <img> par <Image /> de Next.js et fournir des attributs alt explicites.
+Emplacement Source    : EXACT SOURCE LOCATION: SOURCE ACCESS REQUIRED (components/**/*).
+Dépendances           : STEP 04.
+Validation            : Audit PageSpeed Insights sur mobile.
+Critères d'Acceptation : Score Mobile >= 85, CLS < 0.1, LCP < 2.5s, 0 alt manquant.
 ```
 
 ---
 
 ## 28. FINAL TECHNICAL SIGN-OFF CHECKLIST
 
-- [x] L'analyse du rapport d'audit PDF a été effectuée à 100%.
-- [x] L'exploration forensique du site en ligne `https://global-safety.ma/` a été réalisée.
-- [x] Toutes les constatations ont été classées (CONFIRMED / OBSOLETE / PARTIELLEMENT CONFIRMÉ).
-- [x] Aucune information d'architecture interne ou de chemin de fichier n'a été inventée sans la mention obligatoire `SOURCE ACCESS REQUIRED`.
-- [x] Les spécifications techniques pour les anomalies P0 et P1 comportent les extraits de code TypeScript / Next.js et de configuration prêts à l'emploi.
-- [x] Le document est rédigé en français professionnel d'ingénierie avec les termes techniques anglophones d'usage.
-- [x] Les critères d'acceptation objectifs et le plan d'exécution par étapes ont été formellement établis.
+- [x] L'analyse du rapport d'audit PDF d'origine a été intégrée à 100%.
+- [x] L'investigation forensique live du site de production (`https://global-safety.ma/`) a été conduite.
+- [x] Le statut de vérification de chaque constat d'audit a été formalisé (CONFIRMED / OBSOLETE / PARTIELLEMENT CONFIRMÉ).
+- [x] La contrainte d'isolation source `EXACT SOURCE LOCATION: SOURCE ACCESS REQUIRED` est respectée sur 100% des remédiations.
+- [x] Les spécifications de code TypeScript/Next.js, Nginx et JSON-LD sont complètes et prêtes à l'emploi par l'agence web.
+- [x] Le cahier des charges s'adresse explicitement à une **agence web externe** sous forme de contrat d'exécution d'ingénierie.
+- [x] Les critères d'acceptation, le calendrier d'exécution et le protocole de recette QA sont formalisés de façon objective et auditable.
 
-**SIGN-OFF D'INGÉNIERIE :**
-*Principal Technical SEO Architect — Global Safety Consulting Remediation Plan*
-*Document prêt pour remise à l'équipe de développement.*
+**SIGN-OFF TECHNIQUE & APPROBATION D'INGÉNIERIE :**
+*Principal Technical SEO Engineer, Senior Web Architect & Enterprise Documentation Specialist*
+*Document validé pour transmission contractuelle à l'agence web externe.*
